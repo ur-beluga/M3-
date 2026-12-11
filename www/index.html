@@ -8,22 +8,41 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Expressive Calculator</title>
+  <script>
+    /* Apply saved theme & dark mode synchronously before first paint (zero white flash) */
+    (function () {
+      try {
+        var raw = localStorage.getItem('m3_expressive_calc_v4');
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        var s = parsed && parsed.settings;
+        if (!s || typeof s !== 'object') return;
+        var themes = { purple: 1, orange: 1, blue: 1, grey: 1 };
+        var modes = { light: 1, dark: 1 };
+        var t = themes[s.theme] ? s.theme : 'purple';
+        var m = modes[s.mode] ? s.mode : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.setAttribute('data-mode', m);
+        var bgMap = {
+          purple: { light: '#f3edf9', dark: '#100c16' },
+          orange: { light: '#fcf3ec', dark: '#160f0b' },
+          blue:   { light: '#edf3fc', dark: '#0b111b' },
+          grey:   { light: '#ededf0', dark: '#101113' }
+        };
+        var meta = document.getElementById('metaThemeColor');
+        if (meta && bgMap[t]) meta.setAttribute('content', bgMap[t][m]);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Direct Google Fonts load so the font works even when this file is opened on its own.
-       The simple request goes first as a safety net; the richer one (optical size) overrides it when available. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&display=swap" />
   <link rel="stylesheet" href="fonts/fonts.css" />
   <style>
     /* =========================================
        MATERIAL 3 EXPRESSIVE MOTION & TYPOGRAPHY
        ========================================= */
     :root {
-      /* True Spring Physics with Cubic-Bezier Fallback */
       --spring-expressive: cubic-bezier(0.34, 1.56, 0.64, 1);
       --spring-expressive: linear(
         0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
@@ -37,6 +56,7 @@
         1.073 21.8%, 1.077 25.1%, 1.058 29.6%, 1.009 39.2%, 0.991 46.8%,
         0.993 56.4%, 1.001 72.1%, 1
       );
+      --spring-key-press: cubic-bezier(0.2, 0, 0, 1);
       --spring-smooth: cubic-bezier(0.2, 0.9, 0.25, 1);
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -48,11 +68,11 @@
       --radius-shell: 42px;
       --radius-display: 32px;
       --radius-num: 999px;
-      --radius-num-pressed: 18px;
-      --radius-op: 999px;
-      --radius-op-pressed: 999px;
-      --radius-equals: 999px;
-      --radius-equals-pressed: 999px;
+      --radius-num-pressed: 17px;
+      --radius-op: 24px;
+      --radius-op-pressed: 12px;
+      --radius-equals: 28px;
+      --radius-equals-pressed: 14px;
     }
 
     /* =========================================
@@ -62,13 +82,13 @@
     /* --- 1. PURPLE --- */
     [data-theme="purple"][data-mode="light"] {
       --bg-canvas: #f3edf9;
-      --bg-glow-1: #e4c7ff;
-      --bg-glow-2: #f8d0f4;
+      --bg-glow-1: rgba(228, 199, 255, 0.72);
+      --bg-glow-2: rgba(248, 208, 244, 0.65);
       --surface: #fdf8ff;
-      --surface-glass: rgba(253, 248, 255, 0.86);
       --surface-display: #efe4fb;
       --surface-btn: #ffffff;
       --surface-btn-hover: #f6eeff;
+      --surface-btn-press: #ebdcfd;
       --surface-sheet: #fbf5ff;
       --on-surface: #1d152a;
       --on-surface-variant: #5d5070;
@@ -82,21 +102,21 @@
       --on-tertiary-container: #6d1532;
       --outline: rgba(124, 58, 237, 0.14);
       --outline-strong: rgba(124, 58, 237, 0.3);
-      --shadow-shell: 0 30px 68px -18px rgba(76, 29, 149, 0.22), 0 8px 24px -8px rgba(76, 29, 149, 0.08);
+      --shadow-shell: 0 24px 56px -16px rgba(76, 29, 149, 0.2);
       --ripple-color: rgba(124, 58, 237, 0.22);
       --ripple-on-primary: rgba(255, 255, 255, 0.36);
-      --scrim: rgba(18, 12, 28, 0.36);
+      --scrim: rgba(18, 12, 28, 0.44);
     }
 
     [data-theme="purple"][data-mode="dark"] {
       --bg-canvas: #100c16;
-      --bg-glow-1: #3b1760;
-      --bg-glow-2: #261442;
+      --bg-glow-1: rgba(73, 33, 119, 0.42);
+      --bg-glow-2: rgba(46, 22, 77, 0.38);
       --surface: #191422;
-      --surface-glass: rgba(25, 20, 34, 0.88);
       --surface-display: #251d33;
       --surface-btn: #221b2e;
       --surface-btn-hover: #2d243d;
+      --surface-btn-press: #35294a;
       --surface-sheet: #1b1626;
       --on-surface: #f4edff;
       --on-surface-variant: #b7a7cf;
@@ -110,22 +130,22 @@
       --on-tertiary-container: #ffd8e3;
       --outline: rgba(216, 180, 254, 0.12);
       --outline-strong: rgba(216, 180, 254, 0.28);
-      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.72);
+      --shadow-shell: 0 28px 64px -14px rgba(0, 0, 0, 0.7);
       --ripple-color: rgba(216, 180, 254, 0.24);
       --ripple-on-primary: rgba(36, 7, 66, 0.28);
-      --scrim: rgba(6, 4, 12, 0.56);
+      --scrim: rgba(4, 2, 10, 0.62);
     }
 
     /* --- 2. ORANGE --- */
     [data-theme="orange"][data-mode="light"] {
       --bg-canvas: #fcf3ec;
-      --bg-glow-1: #ffd4b3;
-      --bg-glow-2: #ffe8b8;
+      --bg-glow-1: rgba(255, 212, 179, 0.72);
+      --bg-glow-2: rgba(255, 232, 184, 0.65);
       --surface: #fffaf6;
-      --surface-glass: rgba(255, 250, 246, 0.86);
       --surface-display: #fae7d9;
       --surface-btn: #ffffff;
       --surface-btn-hover: #fff1e6;
+      --surface-btn-press: #fde2cd;
       --surface-sheet: #fff8f2;
       --on-surface: #28170d;
       --on-surface-variant: #6e5445;
@@ -139,21 +159,21 @@
       --on-tertiary-container: #64170c;
       --outline: rgba(234, 88, 12, 0.15);
       --outline-strong: rgba(234, 88, 12, 0.32);
-      --shadow-shell: 0 30px 68px -18px rgba(154, 52, 18, 0.2), 0 8px 24px -8px rgba(154, 52, 18, 0.08);
+      --shadow-shell: 0 24px 56px -16px rgba(154, 52, 18, 0.18);
       --ripple-color: rgba(234, 88, 12, 0.22);
       --ripple-on-primary: rgba(255, 255, 255, 0.36);
-      --scrim: rgba(28, 14, 6, 0.36);
+      --scrim: rgba(28, 14, 6, 0.44);
     }
 
     [data-theme="orange"][data-mode="dark"] {
       --bg-canvas: #160f0b;
-      --bg-glow-1: #52230a;
-      --bg-glow-2: #3d240b;
+      --bg-glow-1: rgba(94, 41, 14, 0.42);
+      --bg-glow-2: rgba(71, 41, 14, 0.38);
       --surface: #201611;
-      --surface-glass: rgba(32, 22, 17, 0.88);
       --surface-display: #302119;
       --surface-btn: #2b1d16;
       --surface-btn-hover: #38271e;
+      --surface-btn-press: #422d22;
       --surface-sheet: #231812;
       --on-surface: #ffefe5;
       --on-surface-variant: #cdb1a1;
@@ -167,22 +187,22 @@
       --on-tertiary-container: #ffd8d4;
       --outline: rgba(251, 146, 60, 0.14);
       --outline-strong: rgba(251, 146, 60, 0.3);
-      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.72);
+      --shadow-shell: 0 28px 64px -14px rgba(0, 0, 0, 0.7);
       --ripple-color: rgba(251, 146, 60, 0.24);
       --ripple-on-primary: rgba(59, 19, 0, 0.28);
-      --scrim: rgba(10, 5, 2, 0.56);
+      --scrim: rgba(10, 5, 2, 0.62);
     }
 
     /* --- 3. BLUE --- */
     [data-theme="blue"][data-mode="light"] {
       --bg-canvas: #edf3fc;
-      --bg-glow-1: #bfd9ff;
-      --bg-glow-2: #bdeef5;
+      --bg-glow-1: rgba(191, 217, 255, 0.72);
+      --bg-glow-2: rgba(189, 238, 245, 0.65);
       --surface: #f7fbff;
-      --surface-glass: rgba(247, 251, 255, 0.86);
       --surface-display: #e2eeff;
       --surface-btn: #ffffff;
       --surface-btn-hover: #eef5ff;
+      --surface-btn-press: #dcebff;
       --surface-sheet: #f5f9ff;
       --on-surface: #101b2c;
       --on-surface-variant: #4a5d76;
@@ -196,21 +216,21 @@
       --on-tertiary-container: #2c1770;
       --outline: rgba(37, 99, 235, 0.15);
       --outline-strong: rgba(37, 99, 235, 0.3);
-      --shadow-shell: 0 30px 68px -18px rgba(29, 78, 216, 0.2), 0 8px 24px -8px rgba(29, 78, 216, 0.08);
+      --shadow-shell: 0 24px 56px -16px rgba(29, 78, 216, 0.18);
       --ripple-color: rgba(37, 99, 235, 0.22);
       --ripple-on-primary: rgba(255, 255, 255, 0.36);
-      --scrim: rgba(8, 16, 30, 0.36);
+      --scrim: rgba(8, 16, 30, 0.44);
     }
 
     [data-theme="blue"][data-mode="dark"] {
       --bg-canvas: #0b111b;
-      --bg-glow-1: #122f63;
-      --bg-glow-2: #0e3345;
+      --bg-glow-1: rgba(20, 52, 108, 0.45);
+      --bg-glow-2: rgba(16, 56, 75, 0.4);
       --surface: #121a27;
-      --surface-glass: rgba(18, 26, 39, 0.88);
       --surface-display: #1b273b;
       --surface-btn: #192436;
       --surface-btn-hover: #233147;
+      --surface-btn-press: #293a54;
       --surface-sheet: #141d2b;
       --on-surface: #e8f1ff;
       --on-surface-variant: #9eb2cf;
@@ -224,22 +244,22 @@
       --on-tertiary-container: #e7e0ff;
       --outline: rgba(122, 179, 255, 0.14);
       --outline-strong: rgba(122, 179, 255, 0.28);
-      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.72);
+      --shadow-shell: 0 28px 64px -14px rgba(0, 0, 0, 0.7);
       --ripple-color: rgba(122, 179, 255, 0.24);
       --ripple-on-primary: rgba(4, 32, 82, 0.28);
-      --scrim: rgba(4, 8, 16, 0.56);
+      --scrim: rgba(4, 8, 16, 0.62);
     }
 
     /* --- 4. GREY --- */
     [data-theme="grey"][data-mode="light"] {
       --bg-canvas: #ededf0;
-      --bg-glow-1: #d4d6dc;
-      --bg-glow-2: #e2e3e8;
+      --bg-glow-1: rgba(212, 214, 220, 0.72);
+      --bg-glow-2: rgba(226, 227, 232, 0.65);
       --surface: #f9f9fb;
-      --surface-glass: rgba(249, 249, 251, 0.88);
       --surface-display: #e9eaee;
       --surface-btn: #ffffff;
       --surface-btn-hover: #f1f2f5;
+      --surface-btn-press: #e2e4ea;
       --surface-sheet: #f7f7f9;
       --on-surface: #18191c;
       --on-surface-variant: #5a5d66;
@@ -253,21 +273,21 @@
       --on-tertiary-container: #262930;
       --outline: rgba(75, 85, 99, 0.15);
       --outline-strong: rgba(75, 85, 99, 0.3);
-      --shadow-shell: 0 30px 68px -18px rgba(24, 25, 28, 0.18), 0 8px 24px -8px rgba(24, 25, 28, 0.08);
+      --shadow-shell: 0 24px 56px -16px rgba(24, 25, 28, 0.16);
       --ripple-color: rgba(75, 85, 99, 0.2);
       --ripple-on-primary: rgba(255, 255, 255, 0.34);
-      --scrim: rgba(16, 17, 20, 0.36);
+      --scrim: rgba(16, 17, 20, 0.44);
     }
 
     [data-theme="grey"][data-mode="dark"] {
       --bg-canvas: #101113;
-      --bg-glow-1: #2a2d33;
-      --bg-glow-2: #1f2126;
+      --bg-glow-1: rgba(48, 52, 60, 0.45);
+      --bg-glow-2: rgba(34, 37, 43, 0.4);
       --surface: #181a1d;
-      --surface-glass: rgba(24, 26, 29, 0.9);
       --surface-display: #24262b;
       --surface-btn: #212328;
       --surface-btn-hover: #2c2f36;
+      --surface-btn-press: #353942;
       --surface-sheet: #1a1c20;
       --on-surface: #f1f2f5;
       --on-surface-variant: #a6aab4;
@@ -281,14 +301,14 @@
       --on-tertiary-container: #f0f2f6;
       --outline: rgba(203, 213, 225, 0.12);
       --outline-strong: rgba(203, 213, 225, 0.26);
-      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.76);
+      --shadow-shell: 0 28px 64px -14px rgba(0, 0, 0, 0.74);
       --ripple-color: rgba(203, 213, 225, 0.22);
       --ripple-on-primary: rgba(20, 23, 28, 0.26);
-      --scrim: rgba(4, 5, 7, 0.6);
+      --scrim: rgba(4, 5, 7, 0.64);
     }
 
     /* =========================================
-       GLOBAL & AMBIENT DYNAMIC CANVAS
+       GLOBAL & ZERO-BLUR AMBIENT CANVAS
        ========================================= */
     * {
       box-sizing: border-box;
@@ -313,10 +333,12 @@
       font-weight: 700;
       font-optical-sizing: auto;
       background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--bg-glow-1) 0%, transparent 48%),
+        radial-gradient(circle at 88% 92%, var(--bg-glow-2) 0%, transparent 52%);
       color: var(--on-surface);
       overflow: hidden;
       position: relative;
-      transition: background-color 0.55s var(--spring-smooth), color 0.35s ease;
     }
 
     button {
@@ -331,77 +353,22 @@
       outline-offset: 2px;
     }
 
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(88px);
-      opacity: 0.7;
-      will-change: transform;
-      transition: background-color 0.65s ease, opacity 0.5s ease;
-    }
-
-    .blob-1 {
-      width: 420px;
-      height: 420px;
-      background: var(--bg-glow-1);
-      top: -110px;
-      left: -80px;
-      animation: floatBlobA 16s ease-in-out infinite alternate;
-    }
-
-    .blob-2 {
-      width: 460px;
-      height: 460px;
-      background: var(--bg-glow-2);
-      bottom: -120px;
-      right: -80px;
-      animation: floatBlobB 18s ease-in-out infinite alternate;
-    }
-
-    .blob-3 {
-      width: 280px;
-      height: 280px;
-      background: var(--primary-container);
-      top: 42%;
-      left: 52%;
-      opacity: 0.4;
-      animation: floatBlobC 20s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatBlobA {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(44px, 34px, 0) scale(1.14); }
-    }
-
-    @keyframes floatBlobB {
-      0%   { transform: translate3d(0, 0, 0) scale(1.04); }
-      100% { transform: translate3d(-40px, -32px, 0) scale(0.94); }
-    }
-
-    @keyframes floatBlobC {
-      0%   { transform: translate3d(-50%, -50%, 0) scale(0.9); }
-      100% { transform: translate3d(-35%, -62%, 0) scale(1.18); }
+    /* Instantaneous, zero-jank theme swap guard */
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition: none !important;
     }
 
     /* =========================================
-       CALCULATOR SHELL
+       CALCULATOR SHELL (NO BACKDROP-FILTER LAG)
        ========================================= */
     .calculator {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 416px;
-      background: var(--surface-glass);
-      backdrop-filter: blur(24px) saturate(135%);
-      -webkit-backdrop-filter: blur(24px) saturate(135%);
+      background: var(--surface);
       border-radius: var(--radius-shell);
       padding: 16px;
       box-shadow: var(--shadow-shell);
@@ -409,22 +376,6 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition:
-        background-color 0.45s var(--spring-smooth),
-        box-shadow 0.45s ease,
-        border-color 0.45s ease;
-      animation: shellEntrance 0.75s var(--spring-expressive) both;
-    }
-
-    @keyframes shellEntrance {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 28px, 0) scale(0.94);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
     }
 
     /* =========================================
@@ -447,8 +398,8 @@
       white-space: nowrap;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
       transition:
-        transform 0.48s var(--spring-expressive),
-        opacity 0.24s ease;
+        transform 0.42s var(--spring-expressive),
+        opacity 0.2s ease;
     }
 
     .toast.show {
@@ -470,7 +421,6 @@
       flex: 1;
       min-height: 205px;
       overflow: hidden;
-      transition: background-color 0.45s var(--spring-smooth);
     }
 
     .top-bar {
@@ -500,16 +450,7 @@
       border: none;
       cursor: pointer;
       touch-action: manipulation;
-      transition:
-        transform 0.42s var(--spring-expressive),
-        background-color 0.3s ease,
-        color 0.3s ease;
-    }
-
-    .status-chip:hover {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      transform: scale(1.04);
+      transition: transform 0.36s var(--spring-expressive);
     }
 
     .status-chip:active {
@@ -521,7 +462,6 @@
       height: 7px;
       border-radius: 50%;
       background: var(--primary);
-      transition: background-color 0.35s ease;
     }
 
     .icon-btn {
@@ -538,15 +478,8 @@
       overflow: hidden;
       touch-action: manipulation;
       transition:
-        transform 0.48s var(--spring-expressive),
-        border-radius 0.36s var(--spring-snappy),
-        background-color 0.3s ease,
-        color 0.3s ease;
-    }
-
-    .icon-btn:hover {
-      color: var(--on-surface);
-      transform: scale(1.07);
+        transform 0.4s var(--spring-expressive),
+        border-radius 0.28s var(--spring-snappy);
     }
 
     .icon-btn:active {
@@ -563,7 +496,7 @@
     .icon-btn svg {
       width: 19px;
       height: 19px;
-      transition: transform 0.55s var(--spring-expressive);
+      transition: transform 0.45s var(--spring-expressive);
       pointer-events: none;
     }
 
@@ -598,8 +531,8 @@
       opacity: 0;
       transform: translate3d(0, 10px, 0);
       transition:
-        opacity 0.28s ease,
-        transform 0.48s var(--spring-snappy);
+        opacity 0.24s ease,
+        transform 0.4s var(--spring-snappy);
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -626,38 +559,37 @@
 
     .expression-display {
       font-family: var(--font-display);
-      font-size: 3.35rem;
+      font-size: 3.3rem;
       font-weight: 700;
-      line-height: 1.14;
+      line-height: 1.18;
       letter-spacing: -0.025em;
       color: var(--on-surface);
       white-space: nowrap;
       transform-origin: right center;
-      transition:
-        font-size 0.32s var(--spring-smooth),
-        color 0.3s ease;
+      padding: 2px 0;
+      transition: font-size 0.22s var(--spring-smooth);
     }
 
     .expression-display.result-pop {
-      animation: resultPromote 0.56s var(--spring-expressive);
+      animation: resultPromote 0.48s var(--spring-expressive);
     }
 
     .expression-display.clear-pulse {
-      animation: clearPulse 0.42s var(--spring-snappy);
+      animation: clearPulse 0.36s var(--spring-snappy);
     }
 
     .expression-display.error-shake {
-      animation: errorShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      animation: errorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
       color: var(--on-tertiary-container);
     }
 
     @keyframes resultPromote {
-      0%   { transform: translate3d(0, 22px, 0) scale(0.74); opacity: 0.45; }
+      0%   { transform: translate3d(0, 20px, 0) scale(0.76); opacity: 0.5; }
       100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
     }
 
     @keyframes clearPulse {
-      0%   { transform: scale(0.84); opacity: 0.3; }
+      0%   { transform: scale(0.86); opacity: 0.35; }
       100% { transform: scale(1); opacity: 1; }
     }
 
@@ -667,20 +599,30 @@
       40%, 80% { transform: translate3d(8px, 0, 0); }
     }
 
-    .char-pop {
+    /* GPU-Only Kinetic Display Digit Entry (zero blur filter overhead) */
+    .disp-char {
       display: inline-block;
-      animation: charSpringIn 0.38s var(--spring-expressive) both;
+      transform-origin: center 75%;
     }
 
-    .char-op {
+    .disp-char.char-op {
       color: var(--primary);
       padding: 0 2px;
-      transition: color 0.35s ease;
     }
 
-    @keyframes charSpringIn {
-      0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.58); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    .disp-char.char-enter {
+      animation: charLiquidIn 0.38s var(--spring-expressive) both;
+    }
+
+    @keyframes charLiquidIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(6px, 18px, 0) scale(0.52, 0.68);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1, 1);
+      }
     }
 
     .live-preview {
@@ -693,9 +635,8 @@
       opacity: 0;
       transform: translate3d(0, -8px, 0) scale(0.94);
       transition:
-        opacity 0.25s ease,
-        transform 0.45s var(--spring-snappy),
-        color 0.3s ease;
+        opacity 0.22s ease,
+        transform 0.38s var(--spring-snappy);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -723,8 +664,8 @@
       opacity: 0;
       pointer-events: none;
       transition:
-        transform 0.54s var(--spring-snappy),
-        opacity 0.28s ease;
+        transform 0.44s var(--spring-snappy),
+        opacity 0.24s ease;
     }
 
     .history-drawer.open {
@@ -761,15 +702,7 @@
       border-radius: 999px;
       cursor: pointer;
       touch-action: manipulation;
-      transition:
-        transform 0.4s var(--spring-expressive),
-        background-color 0.25s ease,
-        color 0.25s ease;
-    }
-
-    .text-pill-btn:hover {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
+      transition: transform 0.34s var(--spring-expressive);
     }
 
     .text-pill-btn:active {
@@ -797,24 +730,11 @@
       flex-direction: column;
       gap: 2px;
       touch-action: manipulation;
-      transition:
-        transform 0.42s var(--spring-expressive),
-        background-color 0.2s ease;
-      animation: itemSlideIn 0.42s var(--spring-snappy) both;
-    }
-
-    .history-item:hover {
-      background: var(--surface-btn-hover);
-      transform: scale(0.99);
+      transition: transform 0.34s var(--spring-expressive);
     }
 
     .history-item:active {
-      transform: scale(0.94);
-    }
-
-    @keyframes itemSlideIn {
-      from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.95); }
-      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      transform: scale(0.95);
     }
 
     .history-expr {
@@ -862,15 +782,7 @@
       gap: 6px;
       cursor: pointer;
       touch-action: manipulation;
-      transition:
-        transform 0.45s var(--spring-expressive),
-        background-color 0.28s ease,
-        color 0.28s ease;
-    }
-
-    .sci-handle:hover {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
+      transition: transform 0.36s var(--spring-expressive);
     }
 
     .sci-handle:active {
@@ -880,7 +792,7 @@
     .sci-handle svg {
       width: 14px;
       height: 14px;
-      transition: transform 0.52s var(--spring-expressive);
+      transition: transform 0.42s var(--spring-expressive);
     }
 
     .sci-handle[aria-expanded="true"] svg {
@@ -894,10 +806,10 @@
       flex-shrink: 0;
       transform: translate3d(0, -6px, 0);
       transition:
-        grid-template-rows 0.48s var(--spring-snappy),
-        opacity 0.3s ease,
-        transform 0.46s var(--spring-snappy),
-        margin 0.38s ease;
+        grid-template-rows 0.38s var(--spring-snappy),
+        opacity 0.24s ease,
+        transform 0.38s var(--spring-snappy),
+        margin 0.3s ease;
       margin-bottom: 0;
     }
 
@@ -932,26 +844,18 @@
       overflow: hidden;
       touch-action: manipulation;
       transition:
-        transform 0.46s var(--spring-expressive),
-        border-radius 0.34s var(--spring-snappy),
-        background-color 0.25s ease,
-        color 0.25s ease;
+        transform 0.38s var(--spring-expressive),
+        border-radius 0.28s var(--spring-snappy);
     }
 
-    .sci-btn:hover {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      transform: translate3d(0, -1px, 0) scale(1.03);
-    }
-
-    .sci-btn:active,
     .sci-btn.is-pressed {
       transform: scale(0.86);
       border-radius: 10px;
+      transition-duration: 0.09s;
     }
 
     /* =========================================
-       KEYPAD WITH EXPRESSIVE SHAPE MORPHING
+       KEYPAD WITH FLUID GPU NUMBER TAP ANIMATION
        ========================================= */
     .keypad {
       display: grid;
@@ -973,65 +877,85 @@
       place-items: center;
       overflow: hidden;
       touch-action: manipulation;
-      will-change: transform, border-radius;
-      animation: keyEntrance 0.62s var(--spring-expressive) backwards;
-      animation-delay: calc(var(--i, 0) * 18ms);
+      --nudge-x: 0px;
+      --nudge-y: 0px;
+      transform: translate3d(var(--nudge-x), var(--nudge-y), 0) scale(1);
+      /* Only animate transform & border-radius so theme switches stay 60/120fps */
       transition:
-        transform 0.5s var(--spring-expressive),
-        border-radius 0.38s var(--spring-snappy),
-        background-color 0.28s ease,
-        color 0.28s ease,
-        box-shadow 0.32s ease;
+        transform 0.48s var(--spring-expressive),
+        border-radius 0.38s var(--spring-expressive);
     }
 
-    @keyframes keyEntrance {
-      0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.82); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    .key-label {
+      position: relative;
+      z-index: 2;
+      display: inline-grid;
+      place-items: center;
+      pointer-events: none;
+      transition: transform 0.4s var(--spring-expressive);
+    }
+
+    .key.is-nudged {
+      transform: translate3d(var(--nudge-x), var(--nudge-y), 0) scale(0.985);
+      transition: transform 0.14s var(--spring-key-press);
+    }
+
+    .key.is-pressed {
+      transition:
+        transform 0.1s var(--spring-key-press),
+        border-radius 0.11s var(--spring-key-press);
+    }
+
+    .key.is-pressed .key-label {
+      transform: scale(0.86);
+      transition-duration: 0.09s;
+    }
+
+    .key.is-popping .key-label {
+      animation: labelSpringPop 0.38s var(--spring-expressive);
+    }
+
+    @keyframes labelSpringPop {
+      0%   { transform: scale(0.86); }
+      45%  { transform: scale(1.15); }
+      100% { transform: scale(1); }
     }
 
     .key-num {
       border-radius: var(--radius-num);
       background: var(--surface-btn);
       color: var(--on-surface);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.035);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .key-num:hover {
+    @media (hover: hover) {
+      .key-num:hover:not(.is-pressed) {
         background: var(--surface-btn-hover);
-        transform: scale(1.035);
+        transform: translate3d(var(--nudge-x), var(--nudge-y), 0) scale(1.03);
       }
     }
 
-    .key-num:active,
     .key-num.is-pressed {
-      transform: scale(0.88);
-      border-radius: var(--radius-num);   /* stay round while held */
-      background: var(--surface-btn-hover);
+      transform: translate3d(0, 1.5px, 0) scale(0.86);
+      border-radius: var(--radius-num-pressed);
+      background: var(--surface-btn-press);
+      color: var(--primary);
     }
 
     .key-fn {
-      border-radius: 999px;
+      border-radius: 26px;
       background: var(--secondary-container);
       color: var(--on-secondary-container);
       font-size: 1.46rem;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .key-fn:hover {
-        filter: brightness(0.97);
-        transform: scale(1.04);
-      }
-    }
-
-    .key-fn:active,
     .key-fn.is-pressed {
-      transform: scale(0.86);
-      border-radius: 999px;
+      transform: translate3d(0, 1.5px, 0) scale(0.86);
+      border-radius: 14px;
     }
 
     .key-clear {
-      border-radius: 999px;
+      border-radius: 28px 28px 28px 12px;
       background: var(--tertiary-container);
       color: var(--on-tertiary-container);
       font-size: 1.36rem;
@@ -1039,17 +963,9 @@
       letter-spacing: 0.02em;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .key-clear:hover {
-        filter: brightness(0.97);
-        transform: scale(1.045) rotate(-2deg);
-      }
-    }
-
-    .key-clear:active,
     .key-clear.is-pressed {
-      transform: scale(0.85) rotate(0deg);
-      border-radius: 999px;
+      transform: translate3d(0, 1.5px, 0) scale(0.85);
+      border-radius: 14px;
     }
 
     .key-op {
@@ -1059,16 +975,8 @@
       font-size: 2rem;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .key-op:hover {
-        filter: brightness(0.97);
-        transform: scale(1.045);
-      }
-    }
-
-    .key-op:active,
     .key-op.is-pressed {
-      transform: scale(0.85);
+      transform: translate3d(0, 1.5px, 0) scale(0.85);
       border-radius: var(--radius-op-pressed);
     }
 
@@ -1077,19 +985,11 @@
       background: var(--primary);
       color: var(--on-primary);
       font-size: 2.08rem;
-      box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--primary) 58%, transparent);
+      box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary) 52%, transparent);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .key-equals:hover {
-        transform: scale(1.055);
-        box-shadow: 0 14px 28px -6px color-mix(in srgb, var(--primary) 68%, transparent);
-      }
-    }
-
-    .key-equals:active,
     .key-equals.is-pressed {
-      transform: scale(0.84);
+      transform: translate3d(0, 2px, 0) scale(0.84);
       border-radius: var(--radius-equals-pressed);
     }
 
@@ -1100,15 +1000,29 @@
     }
 
     /* =========================================
-       MATERIAL EXPRESSIVE RIPPLE
+       LAYERED GPU INK RIPPLE
        ========================================= */
     .ripple {
       position: absolute;
+      z-index: 1;
       border-radius: 50%;
       transform: scale(0);
       background: var(--ripple-color);
       pointer-events: none;
-      animation: rippleExpand 0.68s var(--ease-out-expo) forwards;
+      will-change: transform, opacity;
+      animation: rippleExpand 0.52s var(--ease-out-expo) forwards;
+    }
+
+    .ripple-ring {
+      position: absolute;
+      z-index: 1;
+      border-radius: 50%;
+      transform: scale(0.18);
+      border: 2px solid var(--ripple-color);
+      background: transparent;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: rippleRingExpand 0.42s var(--ease-out-expo) forwards;
     }
 
     .key-equals .ripple,
@@ -1116,24 +1030,32 @@
       background: var(--ripple-on-primary);
     }
 
+    .key-equals .ripple-ring,
+    .icon-btn.active .ripple-ring {
+      border-color: var(--ripple-on-primary);
+    }
+
     @keyframes rippleExpand {
-      0%   { transform: scale(0); opacity: 0.9; }
-      100% { transform: scale(2.9); opacity: 0; }
+      0%   { transform: scale(0); opacity: 0.85; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    @keyframes rippleRingExpand {
+      0%   { transform: scale(0.18); opacity: 0.72; }
+      100% { transform: scale(2.1); opacity: 0; }
     }
 
     /* =========================================
-       SETTINGS BOTTOM SHEET (M3 EXPRESSIVE)
+       SETTINGS BOTTOM SHEET (ZERO BLUR SCRIM)
        ========================================= */
     .sheet-scrim {
       position: absolute;
       inset: 0;
       z-index: 25;
       background: var(--scrim);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.34s ease;
+      transition: opacity 0.26s ease;
     }
 
     .sheet-scrim.open {
@@ -1153,14 +1075,12 @@
       padding: 12px 20px max(22px, calc(env(safe-area-inset-bottom) + 16px));
       display: flex;
       flex-direction: column;
-      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.22);
       border-top: 1px solid var(--outline);
       transform: translate3d(0, 106%, 0);
       pointer-events: none;
       will-change: transform;
-      transition:
-        transform 0.56s var(--spring-snappy),
-        background-color 0.4s ease;
+      transition: transform 0.44s var(--spring-snappy);
     }
 
     .settings-sheet.open {
@@ -1207,7 +1127,6 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      transition: background-color 0.4s ease;
     }
 
     .setting-section-label {
@@ -1236,15 +1155,7 @@
       gap: 7px;
       cursor: pointer;
       touch-action: manipulation;
-      transition:
-        transform 0.46s var(--spring-expressive),
-        border-color 0.28s ease,
-        background-color 0.28s ease,
-        box-shadow 0.3s ease;
-    }
-
-    .color-option:hover {
-      transform: translate3d(0, -2px, 0) scale(1.03);
+      transition: transform 0.36s var(--spring-expressive);
     }
 
     .color-option:active {
@@ -1254,7 +1165,6 @@
     .color-option.active {
       border-color: var(--primary);
       background: var(--primary-container);
-      box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 42%, transparent);
     }
 
     .color-dot {
@@ -1264,8 +1174,8 @@
       display: grid;
       place-items: center;
       transition:
-        transform 0.46s var(--spring-expressive),
-        border-radius 0.34s var(--spring-snappy);
+        transform 0.36s var(--spring-expressive),
+        border-radius 0.28s var(--spring-snappy);
     }
 
     .color-option.active .color-dot {
@@ -1279,7 +1189,7 @@
       color: #ffffff;
       opacity: 0;
       transform: scale(0.4);
-      transition: opacity 0.2s ease, transform 0.4s var(--spring-expressive);
+      transition: opacity 0.16s ease, transform 0.32s var(--spring-expressive);
     }
 
     .color-option.active .color-dot svg {
@@ -1291,47 +1201,10 @@
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--on-surface-variant);
-      transition: color 0.25s ease;
     }
 
     .color-option.active .color-name {
       color: var(--on-primary-container);
-    }
-
-    /* Segmented Pill Control */
-    .segmented-control {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: 999px;
-    }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--on-surface-variant);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 8px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition:
-        transform 0.4s var(--spring-expressive),
-        background-color 0.28s ease,
-        color 0.28s ease;
-    }
-
-    .seg-btn:active {
-      transform: scale(0.92);
-    }
-
-    .seg-btn.active {
-      background: var(--primary);
-      color: var(--on-primary);
-      box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--primary) 55%, transparent);
     }
 
     /* Setting Toggle Row */
@@ -1358,7 +1231,6 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     .setting-icon svg {
@@ -1395,9 +1267,6 @@
       cursor: pointer;
       flex-shrink: 0;
       touch-action: manipulation;
-      transition:
-        background-color 0.32s var(--spring-smooth),
-        border-color 0.32s var(--spring-smooth);
     }
 
     .m3-switch .thumb {
@@ -1413,10 +1282,9 @@
       place-items: center;
       transform: translate3d(0, -50%, 0);
       transition:
-        transform 0.48s var(--spring-expressive),
-        width 0.34s var(--spring-snappy),
-        height 0.34s var(--spring-snappy),
-        background-color 0.28s ease;
+        transform 0.38s var(--spring-expressive),
+        width 0.24s var(--spring-snappy),
+        height 0.24s var(--spring-snappy);
     }
 
     .m3-switch:active .thumb {
@@ -1442,31 +1310,12 @@
       height: 13px;
       opacity: 0;
       transform: scale(0.4);
-      transition: opacity 0.22s ease, transform 0.38s var(--spring-expressive);
+      transition: opacity 0.16s ease, transform 0.3s var(--spring-expressive);
     }
 
     .m3-switch[aria-checked="true"] .thumb svg {
       opacity: 1;
       transform: scale(1);
-    }
-
-    .sub-options {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition:
-        grid-template-rows 0.44s var(--spring-snappy),
-        opacity 0.28s ease;
-    }
-
-    .sub-options.visible {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-
-    .sub-options-inner {
-      overflow: hidden;
-      padding-top: 2px;
     }
 
     /* =========================================
@@ -1486,7 +1335,6 @@
         border: none;
         box-shadow: none;
         padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-        animation: none;
       }
 
       .display-card {
@@ -1516,23 +1364,14 @@
         scroll-behavior: auto !important;
       }
 
-      .blob {
-        animation: none !important;
-      }
-
-      .ripple {
+      .ripple,
+      .ripple-ring {
         display: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
-
   <main class="calculator" role="application" aria-label="Material 3 Expressive Calculator">
     <!-- Floating Copy / Feedback Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
@@ -1582,7 +1421,7 @@
       >
         <div class="prev-expression" id="prevExpression"></div>
         <div class="expression-scroll" id="exprScroll">
-          <div class="expression-display" id="expressionDisplay">0</div>
+          <div class="expression-display" id="expressionDisplay"></div>
         </div>
         <div class="live-preview" id="livePreview"></div>
       </div>
@@ -1631,37 +1470,39 @@
     </div>
 
     <!-- Main Keypad -->
-    <section class="keypad" aria-label="Calculator keypad">
-      <button class="key key-clear" style="--i:0" data-action="clear" data-key="Escape" aria-label="All clear">AC</button>
-      <button class="key key-fn" style="--i:1" data-action="paren" data-key="(" aria-label="Parentheses">( )</button>
-      <button class="key key-fn" style="--i:2" data-insert="%" data-key="%" aria-label="Percent">%</button>
-      <button class="key key-op" style="--i:3" data-insert="÷" data-key="/" aria-label="Divide">÷</button>
+    <section class="keypad" id="keypad" aria-label="Calculator keypad">
+      <button class="key key-clear" data-row="0" data-col="0" data-action="clear" data-key="Escape" aria-label="All clear"><span class="key-label">AC</span></button>
+      <button class="key key-fn" data-row="0" data-col="1" data-action="paren" data-key="(" aria-label="Parentheses"><span class="key-label">( )</span></button>
+      <button class="key key-fn" data-row="0" data-col="2" data-insert="%" data-key="%" aria-label="Percent"><span class="key-label">%</span></button>
+      <button class="key key-op" data-row="0" data-col="3" data-insert="÷" data-key="/" aria-label="Divide"><span class="key-label">÷</span></button>
 
-      <button class="key key-num" style="--i:4" data-insert="7" data-key="7" aria-label="7">7</button>
-      <button class="key key-num" style="--i:5" data-insert="8" data-key="8" aria-label="8">8</button>
-      <button class="key key-num" style="--i:6" data-insert="9" data-key="9" aria-label="9">9</button>
-      <button class="key key-op" style="--i:7" data-insert="×" data-key="*" aria-label="Multiply">×</button>
+      <button class="key key-num" data-row="1" data-col="0" data-insert="7" data-key="7" aria-label="7"><span class="key-label">7</span></button>
+      <button class="key key-num" data-row="1" data-col="1" data-insert="8" data-key="8" aria-label="8"><span class="key-label">8</span></button>
+      <button class="key key-num" data-row="1" data-col="2" data-insert="9" data-key="9" aria-label="9"><span class="key-label">9</span></button>
+      <button class="key key-op" data-row="1" data-col="3" data-insert="×" data-key="*" aria-label="Multiply"><span class="key-label">×</span></button>
 
-      <button class="key key-num" style="--i:8" data-insert="4" data-key="4" aria-label="4">4</button>
-      <button class="key key-num" style="--i:9" data-insert="5" data-key="5" aria-label="5">5</button>
-      <button class="key key-num" style="--i:10" data-insert="6" data-key="6" aria-label="6">6</button>
-      <button class="key key-op" style="--i:11" data-insert="−" data-key="-" aria-label="Subtract">−</button>
+      <button class="key key-num" data-row="2" data-col="0" data-insert="4" data-key="4" aria-label="4"><span class="key-label">4</span></button>
+      <button class="key key-num" data-row="2" data-col="1" data-insert="5" data-key="5" aria-label="5"><span class="key-label">5</span></button>
+      <button class="key key-num" data-row="2" data-col="2" data-insert="6" data-key="6" aria-label="6"><span class="key-label">6</span></button>
+      <button class="key key-op" data-row="2" data-col="3" data-insert="−" data-key="-" aria-label="Subtract"><span class="key-label">−</span></button>
 
-      <button class="key key-num" style="--i:12" data-insert="1" data-key="1" aria-label="1">1</button>
-      <button class="key key-num" style="--i:13" data-insert="2" data-key="2" aria-label="2">2</button>
-      <button class="key key-num" style="--i:14" data-insert="3" data-key="3" aria-label="3">3</button>
-      <button class="key key-op" style="--i:15" data-insert="+" data-key="+" aria-label="Add">+</button>
+      <button class="key key-num" data-row="3" data-col="0" data-insert="1" data-key="1" aria-label="1"><span class="key-label">1</span></button>
+      <button class="key key-num" data-row="3" data-col="1" data-insert="2" data-key="2" aria-label="2"><span class="key-label">2</span></button>
+      <button class="key key-num" data-row="3" data-col="2" data-insert="3" data-key="3" aria-label="3"><span class="key-label">3</span></button>
+      <button class="key key-op" data-row="3" data-col="3" data-insert="+" data-key="+" aria-label="Add"><span class="key-label">+</span></button>
 
-      <button class="key key-num" style="--i:16" data-insert="0" data-key="0" aria-label="0">0</button>
-      <button class="key key-num" style="--i:17" data-insert="." data-key="." aria-label="Decimal point">.</button>
-      <button class="key key-num" style="--i:18" data-action="backspace" data-key="Backspace" aria-label="Backspace">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
-          <line x1="18" y1="9" x2="12" y2="15"/>
-          <line x1="12" y1="9" x2="18" y2="15"/>
-        </svg>
+      <button class="key key-num" data-row="4" data-col="0" data-insert="0" data-key="0" aria-label="0"><span class="key-label">0</span></button>
+      <button class="key key-num" data-row="4" data-col="1" data-insert="." data-key="." aria-label="Decimal point"><span class="key-label">.</span></button>
+      <button class="key key-num" data-row="4" data-col="2" data-action="backspace" data-key="Backspace" aria-label="Backspace">
+        <span class="key-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+            <line x1="18" y1="9" x2="12" y2="15"/>
+            <line x1="12" y1="9" x2="18" y2="15"/>
+          </svg>
+        </span>
       </button>
-      <button class="key key-equals" style="--i:19" data-action="equals" data-key="Enter" aria-label="Equals">=</button>
+      <button class="key key-equals" data-row="4" data-col="3" data-action="equals" data-key="Enter" aria-label="Equals"><span class="key-label">=</span></button>
     </section>
 
     <!-- Settings Bottom Sheet Scrim & Dialog -->
@@ -1717,9 +1558,9 @@
           </div>
         </div>
 
-        <!-- Keyboard Sound & Haptics Card -->
+        <!-- Gboard Sound & Haptics Card -->
         <div class="setting-card">
-          <span class="setting-section-label">Keyboard Sound & Haptics</span>
+          <span class="setting-section-label">Sound & Haptics</span>
 
           <div class="setting-row">
             <div class="setting-info">
@@ -1730,25 +1571,15 @@
                 </svg>
               </div>
               <div class="setting-text">
-                <span class="setting-name">Keyboard Sound</span>
-                <span class="setting-desc">Realistic switch & keycap audio</span>
+                <span class="setting-name">Gboard Key Sound</span>
+                <span class="setting-desc">Google keyboard tap audio</span>
               </div>
             </div>
-            <button class="m3-switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="Toggle keyboard sound">
+            <button class="m3-switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="Toggle Gboard key sound">
               <span class="thumb">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
             </button>
-          </div>
-
-          <div class="sub-options visible" id="soundStyleWrap">
-            <div class="sub-options-inner">
-              <div class="segmented-control" id="soundStyleSegment" role="radiogroup" aria-label="Keyboard sound style">
-                <button class="seg-btn active" role="radio" aria-checked="true" data-sound-style="thock" aria-label="Thock keyboard sound">Thock</button>
-                <button class="seg-btn" role="radio" aria-checked="false" data-sound-style="clicky" aria-label="Clicky keyboard sound">Clicky</button>
-                <button class="seg-btn" role="radio" aria-checked="false" data-sound-style="soft" aria-label="Soft keyboard sound">Soft</button>
-              </div>
-            </div>
           </div>
 
           <div class="setting-row">
@@ -1762,7 +1593,7 @@
               </div>
               <div class="setting-text">
                 <span class="setting-name">Vibration</span>
-                <span class="setting-desc">Haptic feedback on key press</span>
+                <span class="setting-desc">Android haptic pulse on tap</span>
               </div>
             </div>
             <button class="m3-switch" id="vibeSwitch" role="switch" aria-checked="true" aria-label="Toggle vibration">
@@ -1793,7 +1624,6 @@
       const STORAGE_KEY = 'm3_expressive_calc_v4';
       const VALID_THEMES = new Set(['purple', 'orange', 'blue', 'grey']);
       const VALID_MODES = new Set(['light', 'dark']);
-      const VALID_SOUNDS = new Set(['thock', 'clicky', 'soft']);
       const VALID_ANGLES = new Set(['DEG', 'RAD']);
       const MAX_HISTORY_ENTRIES = 30;
       const MAX_EXPR_LEN = 200;
@@ -1810,7 +1640,6 @@
         theme: 'purple',
         mode: 'light',
         soundEnabled: true,
-        soundStyle: 'thock',
         vibeEnabled: true,
         angleMode: 'DEG'
       };
@@ -1821,7 +1650,6 @@
         if (typeof raw.theme === 'string' && VALID_THEMES.has(raw.theme)) clean.theme = raw.theme;
         if (typeof raw.mode === 'string' && VALID_MODES.has(raw.mode)) clean.mode = raw.mode;
         if (typeof raw.soundEnabled === 'boolean') clean.soundEnabled = raw.soundEnabled;
-        if (typeof raw.soundStyle === 'string' && VALID_SOUNDS.has(raw.soundStyle)) clean.soundStyle = raw.soundStyle;
         if (typeof raw.vibeEnabled === 'boolean') clean.vibeEnabled = raw.vibeEnabled;
         if (typeof raw.angleMode === 'string' && VALID_ANGLES.has(raw.angleMode)) clean.angleMode = raw.angleMode;
         return clean;
@@ -1867,6 +1695,7 @@
 
       let expression = '';
       let justEvaluated = false;
+      let renderedText = '';
 
       // DOM References
       const root = document.documentElement;
@@ -1897,14 +1726,20 @@
 
       const soundSwitch = document.getElementById('soundSwitch');
       const vibeSwitch = document.getElementById('vibeSwitch');
-      const soundStyleWrap = document.getElementById('soundStyleWrap');
+
+      const keypadEl = document.getElementById('keypad');
+      const allKeys = Array.from(keypadEl.querySelectorAll('.key'));
 
       const OPERATORS = new Set(['+', '−', '×', '÷', '^']);
 
       // =========================================
-      // APPLY 4-THEME SYSTEM + NATIVE STATUS BAR
+      // INSTANT ZERO-LAG THEME & DARK MODE ENGINE
       // =========================================
-      function applyTheme(theme, mode) {
+      function applyTheme(theme, mode, immediateSwap = false) {
+        if (immediateSwap) {
+          root.classList.add('theme-switching');
+        }
+
         root.setAttribute('data-theme', theme);
         root.setAttribute('data-mode', mode);
 
@@ -1930,168 +1765,158 @@
         modeIcon.innerHTML = dark ? SUN_PATH : MOON_PATH;
         modeBtn.classList.toggle('rotate-icon', dark);
         modeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+
+        if (immediateSwap) {
+          void root.offsetHeight;
+          requestAnimationFrame(() => root.classList.remove('theme-switching'));
+        }
       }
 
       // =========================================
-      // REALISTIC KEYBOARD SOUND SYNTHESIZER
-      // (3 Keyboard Profiles: Thock, Clicky, Soft)
+      // AUTHENTIC GOOGLE GBOARD KEY SOUND ENGINE
+      // (Crisp Material Android KeypressClick / Delete / Return)
       // =========================================
       let audioCtx = null;
-      let noiseBuffer = null;
+      let gboardTickBuf = null;
 
       function ensureAudio() {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return null;
         if (!audioCtx) {
           audioCtx = new Ctx();
-          const length = Math.floor(audioCtx.sampleRate * 0.08);
-          noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
+          // Pre-compute 14ms damped impulse burst for Gboard's crisp wooden tick
+          const length = Math.floor(audioCtx.sampleRate * 0.014);
+          gboardTickBuf = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+          const data = gboardTickBuf.getChannelData(0);
           for (let i = 0; i < length; i++) {
-            data[i] = Math.random() * 2 - 1;
+            const env = Math.pow(1 - i / length, 2.8);
+            data[i] = (Math.random() * 2 - 1) * env;
           }
         }
         if (audioCtx.state === 'suspended') audioCtx.resume();
         return audioCtx;
       }
 
-      function playNoiseBurst(ctx, { start, duration, filterType, freq, q = 1.8, gain = 0.2 }) {
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuffer;
+      // Unlock AudioContext on very first touch so zero latency on first tap
+      window.addEventListener('pointerdown', () => {
+        if (settings.soundEnabled) ensureAudio();
+      }, { once: true, passive: true });
 
-        const filter = ctx.createBiquadFilter();
-        filter.type = filterType;
-        filter.frequency.setValueAtTime(freq, start);
-        filter.Q.setValueAtTime(q, start);
-
-        const amp = ctx.createGain();
-        amp.gain.setValueAtTime(0.0001, start);
-        amp.gain.linearRampToValueAtTime(gain, start + 0.002);
-        amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-        src.connect(filter);
-        filter.connect(amp);
-        amp.connect(ctx.destination);
-
-        src.start(start);
-        src.stop(start + duration + 0.005);
-      }
-
-      function playKeyBody(ctx, { start, duration, freqStart, freqEnd, type = 'triangle', gain = 0.16 }) {
-        const osc = ctx.createOscillator();
-        const amp = ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, start);
-        osc.frequency.exponentialRampToValueAtTime(freqEnd, start + duration);
-
-        amp.gain.setValueAtTime(0.0001, start);
-        amp.gain.linearRampToValueAtTime(gain, start + 0.0025);
-        amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-        osc.connect(amp);
-        amp.connect(ctx.destination);
-        osc.start(start);
-        osc.stop(start + duration + 0.005);
-      }
-
-      function playKeyboardSound(kind = 'num') {
+      function playGboardSound(kind = 'num') {
         if (!settings.soundEnabled) return;
         const ctx = ensureAudio();
         if (!ctx) return;
 
         const now = ctx.currentTime;
-        const style = settings.soundStyle;
-        const jitter = 0.965 + Math.random() * 0.07;
+        const jitter = 0.985 + Math.random() * 0.03;
+
+        // Helper: short bandpass-filtered Gboard key transient
+        const fireTick = (centerFreq, q, dur, vol, offset = 0) => {
+          const src = ctx.createBufferSource();
+          src.buffer = gboardTickBuf;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(centerFreq, now + offset);
+          filter.Q.setValueAtTime(q, now + offset);
+
+          const amp = ctx.createGain();
+          amp.gain.setValueAtTime(0.0001, now + offset);
+          amp.gain.linearRampToValueAtTime(vol, now + offset + 0.0012);
+          amp.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+          src.connect(filter);
+          filter.connect(amp);
+          amp.connect(ctx.destination);
+          src.start(now + offset);
+          src.stop(now + offset + dur + 0.004);
+        };
+
+        // Helper: rounded Gboard acoustic body resonance
+        const firePop = (fStart, fEnd, dur, vol, offset = 0) => {
+          const osc = ctx.createOscillator();
+          const amp = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(fStart, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
+
+          amp.gain.setValueAtTime(0.0001, now + offset);
+          amp.gain.linearRampToValueAtTime(vol, now + offset + 0.0015);
+          amp.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+          osc.connect(amp);
+          amp.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.004);
+        };
 
         if (kind === 'error') {
-          playKeyBody(ctx, { start: now, duration: 0.055, freqStart: 145, freqEnd: 65, type: 'triangle', gain: 0.22 });
-          playKeyBody(ctx, { start: now + 0.075, duration: 0.06, freqStart: 120, freqEnd: 55, type: 'triangle', gain: 0.2 });
+          firePop(280, 140, 0.035, 0.14, 0);
+          firePop(220, 110, 0.04, 0.12, 0.06);
           return;
         }
 
-        if (style === 'thock') {
-          if (kind === 'equals') {
-            playNoiseBurst(ctx, { start: now, duration: 0.018, filterType: 'bandpass', freq: 1650, q: 1.4, gain: 0.24 });
-            playKeyBody(ctx, { start: now, duration: 0.065, freqStart: 155, freqEnd: 56, type: 'triangle', gain: 0.28 });
-            playKeyBody(ctx, { start: now + 0.012, duration: 0.04, freqStart: 310, freqEnd: 115, type: 'sine', gain: 0.1 });
-          } else if (kind === 'clear') {
-            playNoiseBurst(ctx, { start: now, duration: 0.016, filterType: 'bandpass', freq: 1950, q: 1.6, gain: 0.2 });
-            playKeyBody(ctx, { start: now, duration: 0.052, freqStart: 175, freqEnd: 68, type: 'triangle', gain: 0.24 });
-          } else if (kind === 'op') {
-            playNoiseBurst(ctx, { start: now, duration: 0.015, filterType: 'bandpass', freq: 2300 * jitter, q: 1.8, gain: 0.2 });
-            playKeyBody(ctx, { start: now, duration: 0.048, freqStart: 205 * jitter, freqEnd: 78, type: 'triangle', gain: 0.22 });
-          } else {
-            playNoiseBurst(ctx, { start: now, duration: 0.014, filterType: 'bandpass', freq: 2500 * jitter, q: 2.0, gain: 0.19 });
-            playKeyBody(ctx, { start: now, duration: 0.044, freqStart: 220 * jitter, freqEnd: 82, type: 'triangle', gain: 0.2 });
-          }
-        } else if (style === 'clicky') {
-          if (kind === 'equals') {
-            playNoiseBurst(ctx, { start: now, duration: 0.011, filterType: 'highpass', freq: 3400, q: 1.2, gain: 0.26 });
-            playKeyBody(ctx, { start: now, duration: 0.025, freqStart: 980, freqEnd: 260, type: 'triangle', gain: 0.17 });
-            playNoiseBurst(ctx, { start: now + 0.024, duration: 0.012, filterType: 'bandpass', freq: 2400, q: 1.5, gain: 0.2 });
-            playKeyBody(ctx, { start: now + 0.024, duration: 0.036, freqStart: 240, freqEnd: 95, type: 'triangle', gain: 0.16 });
-          } else if (kind === 'clear') {
-            playNoiseBurst(ctx, { start: now, duration: 0.012, filterType: 'bandpass', freq: 3600, q: 1.8, gain: 0.22 });
-            playKeyBody(ctx, { start: now, duration: 0.024, freqStart: 780, freqEnd: 210, type: 'triangle', gain: 0.16 });
-          } else if (kind === 'op') {
-            playNoiseBurst(ctx, { start: now, duration: 0.01, filterType: 'highpass', freq: 4100 * jitter, q: 1.5, gain: 0.22 });
-            playKeyBody(ctx, { start: now, duration: 0.02, freqStart: 1120 * jitter, freqEnd: 320, type: 'triangle', gain: 0.14 });
-          } else {
-            playNoiseBurst(ctx, { start: now, duration: 0.009, filterType: 'highpass', freq: 4400 * jitter, q: 1.6, gain: 0.21 });
-            playKeyBody(ctx, { start: now, duration: 0.018, freqStart: 1240 * jitter, freqEnd: 360, type: 'triangle', gain: 0.13 });
-          }
+        if (kind === 'clear') {
+          // Gboard Backspace / Delete (KeypressDelete): slightly lower, muted wooden tap
+          fireTick(1650 * jitter, 2.2, 0.014, 0.22);
+          firePop(560 * jitter, 230, 0.022, 0.14);
+        } else if (kind === 'equals') {
+          // Gboard Enter / Spacebar (KeypressReturn): slightly deeper, fuller tap
+          fireTick(1420 * jitter, 1.8, 0.016, 0.25);
+          firePop(480 * jitter, 195, 0.026, 0.18);
+        } else if (kind === 'op') {
+          // Gboard modifier / symbol key
+          fireTick(1950 * jitter, 2.3, 0.013, 0.21);
+          firePop(710 * jitter, 290, 0.019, 0.13);
         } else {
-          if (kind === 'equals') {
-            playNoiseBurst(ctx, { start: now, duration: 0.02, filterType: 'lowpass', freq: 920, q: 1.0, gain: 0.2 });
-            playKeyBody(ctx, { start: now, duration: 0.038, freqStart: 205, freqEnd: 92, type: 'sine', gain: 0.17 });
-          } else if (kind === 'clear') {
-            playNoiseBurst(ctx, { start: now, duration: 0.018, filterType: 'lowpass', freq: 1050, q: 1.0, gain: 0.17 });
-            playKeyBody(ctx, { start: now, duration: 0.032, freqStart: 225, freqEnd: 100, type: 'sine', gain: 0.14 });
-          } else {
-            playNoiseBurst(ctx, { start: now, duration: 0.016, filterType: 'lowpass', freq: 1180 * jitter, q: 1.1, gain: 0.15 });
-            playKeyBody(ctx, { start: now, duration: 0.028, freqStart: 260 * jitter, freqEnd: 118, type: 'sine', gain: 0.12 });
-          }
+          // Standard Gboard letter / number key (KeypressStandard)
+          fireTick(2180 * jitter, 2.5, 0.012, 0.2);
+          firePop(820 * jitter, 330, 0.018, 0.12);
         }
       }
 
       // =========================================
-      // NATIVE CAPACITOR HAPTICS + WEB VIBRATION
+      // RELIABLE ANDROID VIBRATION / HAPTICS
+      // (Uses Haptics.vibrate directly so it works even if OS Touch Feedback is off)
       // =========================================
       function triggerVibe(kind = 'num') {
         if (!settings.vibeEnabled) return;
 
+        const duration =
+          kind === 'equals' ? 24 :
+          kind === 'error'  ? 40 :
+          kind === 'clear'  ? 18 :
+          kind === 'op'     ? 15 :
+          12;
+
+        // 1. Native Android Vibrator via @capacitor/haptics vibrate()
         try {
           const Haptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-          if (Haptics) {
-            if (kind === 'equals') {
-              Haptics.impact({ style: 'MEDIUM' }).catch(() => {});
-            } else if (kind === 'error') {
-              Haptics.notification({ type: 'ERROR' }).catch(() => {});
-            } else {
-              Haptics.impact({ style: 'LIGHT' }).catch(() => {});
-            }
+          if (Haptics && typeof Haptics.vibrate === 'function') {
+            Haptics.vibrate({ duration }).catch(() => {
+              if (typeof Haptics.impact === 'function') {
+                Haptics.impact({ style: kind === 'equals' ? 'MEDIUM' : 'LIGHT' }).catch(() => {});
+              }
+            });
             return;
           }
         } catch {
           // Fall through to Web Vibration API
         }
 
-        if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
-        try {
-          if (kind === 'num') navigator.vibrate(11);
-          else if (kind === 'op') navigator.vibrate(16);
-          else if (kind === 'clear') navigator.vibrate([14, 18, 10]);
-          else if (kind === 'equals') navigator.vibrate([14, 22, 20]);
-          else if (kind === 'error') navigator.vibrate([26, 36, 26]);
-          else navigator.vibrate(10);
-        } catch {
-          // Ignore if browser blocks vibration
+        // 2. Web Vibration API (Chrome / PWA fallback)
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try {
+            if (kind === 'error') navigator.vibrate([26, 36, 26]);
+            else navigator.vibrate(duration);
+          } catch {
+            // Ignore if browser blocks vibration
+          }
         }
       }
 
       function feedback(kind = 'num') {
-        playKeyboardSound(kind);
+        playGboardSound(kind);
         triggerVibe(kind);
       }
 
@@ -2381,10 +2206,24 @@
       }
 
       // =========================================
-      // EXPRESSIVE DISPLAY RENDERING
+      // KINETIC FLIP DISPLAY RENDERING
       // =========================================
+      function createCharSpan(ch, animate = false) {
+        const span = document.createElement('span');
+        span.className = 'disp-char';
+        span.textContent = ch;
+        if (OPERATORS.has(ch) || ch === '√' || ch === '%' || ch === '!') {
+          span.classList.add('char-op');
+        }
+        if (animate) {
+          span.classList.add('char-enter');
+        }
+        return span;
+      }
+
       function renderDisplay({ animateLast = false, promote = false, clearPulse = false } = {}) {
         const text = expression || '0';
+        const prevText = renderedText;
 
         const len = text.length;
         if (len <= 9) displayEl.style.fontSize = '3.25rem';
@@ -2392,19 +2231,71 @@
         else if (len <= 18) displayEl.style.fontSize = '1.96rem';
         else displayEl.style.fontSize = '1.56rem';
 
-        displayEl.textContent = '';
-        const chars = [...text];
-        chars.forEach((ch, idx) => {
-          const span = document.createElement('span');
-          span.textContent = ch;
-          if (OPERATORS.has(ch) || ch === '√' || ch === '%' || ch === '!') {
-            span.classList.add('char-op');
+        const isPureAppend =
+          animateLast &&
+          !promote &&
+          !clearPulse &&
+          prevText.length > 0 &&
+          text.length > prevText.length &&
+          text.startsWith(prevText);
+
+        const isPureTrim =
+          !animateLast &&
+          !promote &&
+          !clearPulse &&
+          prevText.length > text.length &&
+          prevText.startsWith(text);
+
+        if (isPureAppend) {
+          const existingSpans = Array.from(displayEl.children);
+          const firstLefts = existingSpans.map((el) => el.getBoundingClientRect().left);
+
+          const added = [...text.slice(prevText.length)];
+          added.forEach((ch) => displayEl.appendChild(createCharSpan(ch, true)));
+
+          existingSpans.forEach((el, idx) => {
+            const dx = firstLefts[idx] - el.getBoundingClientRect().left;
+            if (Math.abs(dx) > 0.5 && Math.abs(dx) < 120) {
+              el.animate(
+                [
+                  { transform: `translate3d(${dx}px, 0, 0)` },
+                  { transform: 'translate3d(0, 0, 0)' }
+                ],
+                { duration: 240, easing: 'cubic-bezier(0.22, 1.15, 0.36, 1)' }
+              );
+            }
+          });
+        } else if (isPureTrim && displayEl.children.length === prevText.length) {
+          const keepCount = text.length;
+          const surviving = Array.from(displayEl.children).slice(0, keepCount);
+          const firstLefts = surviving.map((el) => el.getBoundingClientRect().left);
+
+          while (displayEl.children.length > keepCount) {
+            displayEl.lastElementChild.remove();
           }
-          if (animateLast && idx === chars.length - 1) {
-            span.classList.add('char-pop');
-          }
-          displayEl.appendChild(span);
-        });
+
+          surviving.forEach((el, idx) => {
+            const dx = firstLefts[idx] - el.getBoundingClientRect().left;
+            if (Math.abs(dx) > 0.5 && Math.abs(dx) < 120) {
+              el.animate(
+                [
+                  { transform: `translate3d(${dx}px, 0, 0)` },
+                  { transform: 'translate3d(0, 0, 0)' }
+                ],
+                { duration: 210, easing: 'cubic-bezier(0.22, 1.12, 0.36, 1)' }
+              );
+            }
+          });
+        } else {
+          displayEl.textContent = '';
+          const chars = [...text];
+          chars.forEach((ch, idx) => {
+            const shouldPop = animateLast && idx === chars.length - 1;
+            displayEl.appendChild(createCharSpan(ch, shouldPop));
+          });
+        }
+
+        renderedText = text;
 
         displayEl.classList.remove('result-pop', 'clear-pulse', 'error-shake');
         if (promote) {
@@ -2478,18 +2369,15 @@
 
         const last = expression.slice(-1);
 
-        // Rule 8: Block ")" with no open "(", and block ")" after operator, "(" or "√"
         if (val === ')') {
           if (countOpenParens(expression) <= 0) return;
           if (!last || OPERATORS.has(last) || last === '(' || last === '√') return;
         }
 
-        // Rule 9: Block "%" and "!" on empty expression or after operator, "(" or "√"
         if (val === '%' || val === '!') {
           if (!expression || OPERATORS.has(last) || last === '(' || last === '√') return;
         }
 
-        // Rule 10: Block operators (except "−") on empty expression or right after "(" or "√"
         if (OPERATORS.has(val)) {
           if (!expression && val !== '−') return;
           if ((last === '(' || last === '√') && val !== '−') return;
@@ -2519,7 +2407,6 @@
           }
         }
 
-        // Decimal guard
         if (val === '.') {
           const segments = expression.split(/[+−×÷^√%!()a-zπ]/i);
           const currentNum = segments[segments.length - 1];
@@ -2527,7 +2414,6 @@
           if (!currentNum) val = '0.';
         }
 
-        // Rule 11: Prevent leading zeros such as "5+03" or "007"
         if (/^[0-9]$/.test(val)) {
           const segments = expression.split(/[+−×÷^√%!()a-zπ]/i);
           const currentNum = segments[segments.length - 1];
@@ -2755,13 +2641,6 @@
         });
 
         soundSwitch.setAttribute('aria-checked', String(settings.soundEnabled));
-        soundStyleWrap.classList.toggle('visible', settings.soundEnabled);
-        document.querySelectorAll('#soundStyleSegment .seg-btn').forEach((btn) => {
-          const active = btn.dataset.soundStyle === settings.soundStyle;
-          btn.classList.toggle('active', active);
-          btn.setAttribute('aria-checked', String(active));
-        });
-
         vibeSwitch.setAttribute('aria-checked', String(settings.vibeEnabled));
         angleLabel.textContent = settings.angleMode;
         angleChip.setAttribute(
@@ -2772,8 +2651,9 @@
 
       document.querySelectorAll('.color-option').forEach((opt) => {
         opt.addEventListener('click', () => {
+          if (settings.theme === opt.dataset.themeVal) return;
           settings.theme = opt.dataset.themeVal;
-          applyTheme(settings.theme, settings.mode);
+          applyTheme(settings.theme, settings.mode, true);
           syncSettingsUI();
           saveState();
           feedback('ui');
@@ -2782,7 +2662,7 @@
 
       modeBtn.addEventListener('click', () => {
         settings.mode = settings.mode === 'dark' ? 'light' : 'dark';
-        applyTheme(settings.theme, settings.mode);
+        applyTheme(settings.theme, settings.mode, true);
         syncSettingsUI();
         saveState();
         feedback('ui');
@@ -2801,25 +2681,15 @@
         settings.soundEnabled = !settings.soundEnabled;
         syncSettingsUI();
         saveState();
-        if (settings.soundEnabled) playKeyboardSound('equals');
+        if (settings.soundEnabled) playGboardSound('equals');
         triggerVibe('ui');
-      });
-
-      document.querySelectorAll('#soundStyleSegment .seg-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          settings.soundStyle = btn.dataset.soundStyle;
-          syncSettingsUI();
-          saveState();
-          playKeyboardSound('equals');
-          triggerVibe('ui');
-        });
       });
 
       vibeSwitch.addEventListener('click', () => {
         settings.vibeEnabled = !settings.vibeEnabled;
         syncSettingsUI();
         saveState();
-        playKeyboardSound('ui');
+        playGboardSound('ui');
         if (settings.vibeEnabled) triggerVibe('equals');
       });
 
@@ -2844,28 +2714,104 @@
       }
 
       // =========================================
-      // RIPPLE EFFECT & BUTTON BINDINGS
+      // EXPRESSIVE TACTILE KEY ANIMATION ENGINE
       // =========================================
+      const MIN_PRESS_MS = 104;
+      const pressState = new WeakMap();
+
       function createRipple(button, clientX, clientY) {
         const rect = button.getBoundingClientRect();
         const size = Math.max(rect.width, rect.height);
+        const x = clientX != null ? clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
+        const y = clientY != null ? clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
+
         const ripple = document.createElement('span');
         ripple.className = 'ripple';
         ripple.style.width = ripple.style.height = `${size}px`;
-
-        const x = clientX != null ? clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
-        const y = clientY != null ? clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
         ripple.style.left = `${x}px`;
         ripple.style.top = `${y}px`;
-
         button.appendChild(ripple);
         ripple.addEventListener('animationend', () => ripple.remove());
+
+        if (button.classList.contains('key')) {
+          const ring = document.createElement('span');
+          ring.className = 'ripple-ring';
+          ring.style.width = ring.style.height = `${size * 0.78}px`;
+          ring.style.left = `${(clientX != null ? clientX - rect.left : rect.width / 2) - size * 0.39}px`;
+          ring.style.top = `${(clientY != null ? clientY - rect.top : rect.height / 2) - size * 0.39}px`;
+          button.appendChild(ring);
+          ring.addEventListener('animationend', () => ring.remove());
+        }
       }
 
-      document.querySelectorAll('.key, .sci-btn, .icon-btn').forEach((btn) => {
-        btn.addEventListener('pointerdown', (e) => {
-          createRipple(btn, e.clientX, e.clientY);
+      function nudgeNeighbors(sourceBtn) {
+        const r = parseInt(sourceBtn.dataset.row, 10);
+        const c = parseInt(sourceBtn.dataset.col, 10);
+        if (Number.isNaN(r) || Number.isNaN(c)) return;
+
+        allKeys.forEach((other) => {
+          if (other === sourceBtn) return;
+          const dr = parseInt(other.dataset.row, 10) - r;
+          const dc = parseInt(other.dataset.col, 10) - c;
+          if (Math.abs(dr) + Math.abs(dc) === 1) {
+            other.style.setProperty('--nudge-x', `${dc * 2.5}px`);
+            other.style.setProperty('--nudge-y', `${dr * 2.5}px`);
+            other.classList.add('is-nudged');
+            clearTimeout(other._nudgeTimer);
+            other._nudgeTimer = setTimeout(() => {
+              other.style.setProperty('--nudge-x', '0px');
+              other.style.setProperty('--nudge-y', '0px');
+              other.classList.remove('is-nudged');
+            }, 130);
+          }
         });
+      }
+
+      function startKeyPress(btn, clientX, clientY) {
+        const prev = pressState.get(btn);
+        if (prev && prev.releaseTimer) clearTimeout(prev.releaseTimer);
+        if (prev && prev.popTimer) clearTimeout(prev.popTimer);
+
+        btn.classList.remove('is-popping');
+        btn.classList.add('is-pressed');
+        createRipple(btn, clientX, clientY);
+        if (btn.classList.contains('key')) nudgeNeighbors(btn);
+
+        pressState.set(btn, { downAt: performance.now(), releaseTimer: null, popTimer: null });
+      }
+
+      function endKeyPress(btn, shouldPop = true) {
+        const st = pressState.get(btn);
+        if (!st) {
+          btn.classList.remove('is-pressed');
+          return;
+        }
+        const elapsed = performance.now() - st.downAt;
+        const wait = Math.max(0, MIN_PRESS_MS - elapsed);
+
+        clearTimeout(st.releaseTimer);
+        st.releaseTimer = setTimeout(() => {
+          btn.classList.remove('is-pressed');
+          if (shouldPop && btn.classList.contains('key')) {
+            btn.classList.remove('is-popping');
+            void btn.offsetWidth;
+            btn.classList.add('is-popping');
+            st.popTimer = setTimeout(() => btn.classList.remove('is-popping'), 400);
+          }
+        }, wait);
+      }
+
+      document.querySelectorAll('.key, .sci-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => startKeyPress(btn, e.clientX, e.clientY));
+        btn.addEventListener('pointerup', () => endKeyPress(btn, true));
+        btn.addEventListener('pointercancel', () => endKeyPress(btn, false));
+        btn.addEventListener('pointerleave', () => {
+          if (btn.classList.contains('is-pressed')) endKeyPress(btn, false);
+        });
+      });
+
+      document.querySelectorAll('.icon-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => createRipple(btn, e.clientX, e.clientY));
       });
 
       document.querySelectorAll('[data-insert]').forEach((btn) => {
@@ -2895,15 +2841,13 @@
       function flashButton(selector) {
         const btn = document.querySelector(selector);
         if (!btn) return;
-        btn.classList.add('is-pressed');
-        createRipple(btn);
-        setTimeout(() => btn.classList.remove('is-pressed'), 170);
+        startKeyPress(btn, null, null);
+        endKeyPress(btn, true);
       }
 
       window.addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-        // Rule 12: Escape closes Settings first, then History drawer, then clears
         if (e.key === 'Escape') {
           if (settingsSheet.classList.contains('open')) {
             e.preventDefault();
@@ -2963,7 +2907,7 @@
       // =========================================
       // INITIALIZE APP
       // =========================================
-      applyTheme(settings.theme, settings.mode);
+      applyTheme(settings.theme, settings.mode, false);
       syncSettingsUI();
       renderHistory();
       renderDisplay();

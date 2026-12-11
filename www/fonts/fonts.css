@@ -1,5 +1,4 @@
-/* Local font stylesheet for Expressive Calculator.
- * Run `python3 scripts/fetch_fonts.py` (automated during GitHub Actions APK build)
- * to download Google Sans Flex .woff2 files locally for 100% offline usage.
+/* Local Google Sans Flex stylesheet.
+ * Populated automatically by scripts/fetch_fonts.py during GitHub Actions build.
+ * Intentionally contains no render-blocking network @import so app startup is instant.
  */
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&display=swap');

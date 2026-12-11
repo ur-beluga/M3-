@@ -85,11 +85,59 @@ jobs:
             sed -i 's/<application/<uses-permission android:name="android.permission.VIBRATE" \/>\n    <application/' "$MANIFEST"
           fi
 
-      - name: Generate Material 3 Adaptive Icons & Splash Screens
+      - name: Generate Material 3 Adaptive Icons
         run: |
           if ! npx capacitor-assets generate --android; then
-            echo "::warning::Icon and splash generation failed; using default Capacitor Android assets."
+            echo "::warning::Icon generation failed; using default Capacitor Android assets."
           fi
+
+      - name: Remove slow splash screen for instant app launch
+        run: |
+          mkdir -p android/app/src/main/res/values \
+                   android/app/src/main/res/values-night \
+                   android/app/src/main/res/values-v31
+
+          cat << 'EOF' > android/app/src/main/res/values/launch_colors.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="launch_bg">#f3edf9</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/values-night/launch_colors.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="launch_bg">#100c16</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/values-v31/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
+                  <item name="android:windowBackground">@color/launch_bg</item>
+                  <item name="android:windowSplashScreenBackground">@color/launch_bg</item>
+                  <item name="android:windowSplashScreenAnimationDuration">0</item>
+              </style>
+          </resources>
+          EOF
+
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/res/values/styles.xml")
+          if p.exists():
+              txt = p.read_text(encoding="utf-8")
+              txt = re.sub(
+                  r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
+                  '''<style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
+                  <item name="android:windowBackground">@color/launch_bg</item>
+              </style>''',
+                  txt,
+                  flags=re.S
+              )
+              p.write_text(txt, encoding="utf-8")
+          PYEOF
 
       - name: Sync Web App & Native Plugins
         run: npx cap sync android
@@ -240,4 +288,3 @@ jobs:
             ExpressiveCalc-release.apk
             ExpressiveCalc-release.aab
           if-no-files-found: error
-          
