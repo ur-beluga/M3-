@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3edf9" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Expressive Calculator</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Direct Google Fonts load so the font works even when this file is opened on its own.
+       The simple request goes first as a safety net; the richer one (optical size) overrides it when available. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&display=swap" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <style>
+    /* =========================================
+       MATERIAL 3 EXPRESSIVE MOTION & TYPOGRAPHY
+       ========================================= */
+    :root {
+      /* True Spring Physics with Cubic-Bezier Fallback */
+      --spring-expressive: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --spring-expressive: linear(
+        0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+        1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+        1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+        0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+      );
+      --spring-snappy: cubic-bezier(0.22, 1.32, 0.36, 1);
+      --spring-snappy: linear(
+        0, 0.012, 0.049 2.2%, 0.193, 0.377 6.8%, 0.858 13.8%, 1.019 18.2%,
+        1.073 21.8%, 1.077 25.1%, 1.058 29.6%, 1.009 39.2%, 0.991 46.8%,
+        0.993 56.4%, 1.001 72.1%, 1
+      );
+      --spring-smooth: cubic-bezier(0.2, 0.9, 0.25, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* Google Sans Flex Bold Typography */
+      --font-display: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
+      --font-ui: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
+
+      /* Expressive Shape System */
+      --radius-shell: 42px;
+      --radius-display: 32px;
+      --radius-num: 999px;
+      --radius-num-pressed: 18px;
+      --radius-op: 999px;
+      --radius-op-pressed: 999px;
+      --radius-equals: 999px;
+      --radius-equals-pressed: 999px;
+    }
+
+    /* =========================================
+       4 CUSTOM THEMES: PURPLE, ORANGE, BLUE, GREY
+       ========================================= */
+
+    /* --- 1. PURPLE --- */
+    [data-theme="purple"][data-mode="light"] {
+      --bg-canvas: #f3edf9;
+      --bg-glow-1: #e4c7ff;
+      --bg-glow-2: #f8d0f4;
+      --surface: #fdf8ff;
+      --surface-glass: rgba(253, 248, 255, 0.86);
+      --surface-display: #efe4fb;
+      --surface-btn: #ffffff;
+      --surface-btn-hover: #f6eeff;
+      --surface-sheet: #fbf5ff;
+      --on-surface: #1d152a;
+      --on-surface-variant: #5d5070;
+      --primary: #7c3aed;
+      --on-primary: #ffffff;
+      --primary-container: #e6d4ff;
+      --on-primary-container: #39086e;
+      --secondary-container: #f5d2fb;
+      --on-secondary-container: #57196b;
+      --tertiary-container: #ffd9e2;
+      --on-tertiary-container: #6d1532;
+      --outline: rgba(124, 58, 237, 0.14);
+      --outline-strong: rgba(124, 58, 237, 0.3);
+      --shadow-shell: 0 30px 68px -18px rgba(76, 29, 149, 0.22), 0 8px 24px -8px rgba(76, 29, 149, 0.08);
+      --ripple-color: rgba(124, 58, 237, 0.22);
+      --ripple-on-primary: rgba(255, 255, 255, 0.36);
+      --scrim: rgba(18, 12, 28, 0.36);
+    }
+
+    [data-theme="purple"][data-mode="dark"] {
+      --bg-canvas: #100c16;
+      --bg-glow-1: #3b1760;
+      --bg-glow-2: #261442;
+      --surface: #191422;
+      --surface-glass: rgba(25, 20, 34, 0.88);
+      --surface-display: #251d33;
+      --surface-btn: #221b2e;
+      --surface-btn-hover: #2d243d;
+      --surface-sheet: #1b1626;
+      --on-surface: #f4edff;
+      --on-surface-variant: #b7a7cf;
+      --primary: #c084fc;
+      --on-primary: #240742;
+      --primary-container: #492177;
+      --on-primary-container: #f2e7ff;
+      --secondary-container: #582567;
+      --on-secondary-container: #fae7ff;
+      --tertiary-container: #6a2138;
+      --on-tertiary-container: #ffd8e3;
+      --outline: rgba(216, 180, 254, 0.12);
+      --outline-strong: rgba(216, 180, 254, 0.28);
+      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.72);
+      --ripple-color: rgba(216, 180, 254, 0.24);
+      --ripple-on-primary: rgba(36, 7, 66, 0.28);
+      --scrim: rgba(6, 4, 12, 0.56);
+    }
+
+    /* --- 2. ORANGE --- */
+    [data-theme="orange"][data-mode="light"] {
+      --bg-canvas: #fcf3ec;
+      --bg-glow-1: #ffd4b3;
+      --bg-glow-2: #ffe8b8;
+      --surface: #fffaf6;
+      --surface-glass: rgba(255, 250, 246, 0.86);
+      --surface-display: #fae7d9;
+      --surface-btn: #ffffff;
+      --surface-btn-hover: #fff1e6;
+      --surface-sheet: #fff8f2;
+      --on-surface: #28170d;
+      --on-surface-variant: #6e5445;
+      --primary: #ea580c;
+      --on-primary: #ffffff;
+      --primary-container: #ffdbc4;
+      --on-primary-container: #4e1900;
+      --secondary-container: #ffe9bd;
+      --on-secondary-container: #4c3100;
+      --tertiary-container: #ffd8cf;
+      --on-tertiary-container: #64170c;
+      --outline: rgba(234, 88, 12, 0.15);
+      --outline-strong: rgba(234, 88, 12, 0.32);
+      --shadow-shell: 0 30px 68px -18px rgba(154, 52, 18, 0.2), 0 8px 24px -8px rgba(154, 52, 18, 0.08);
+      --ripple-color: rgba(234, 88, 12, 0.22);
+      --ripple-on-primary: rgba(255, 255, 255, 0.36);
+      --scrim: rgba(28, 14, 6, 0.36);
+    }
+
+    [data-theme="orange"][data-mode="dark"] {
+      --bg-canvas: #160f0b;
+      --bg-glow-1: #52230a;
+      --bg-glow-2: #3d240b;
+      --surface: #201611;
+      --surface-glass: rgba(32, 22, 17, 0.88);
+      --surface-display: #302119;
+      --surface-btn: #2b1d16;
+      --surface-btn-hover: #38271e;
+      --surface-sheet: #231812;
+      --on-surface: #ffefe5;
+      --on-surface-variant: #cdb1a1;
+      --primary: #fb923c;
+      --on-primary: #3b1300;
+      --primary-container: #6b2906;
+      --on-primary-container: #ffe0cc;
+      --secondary-container: #583d10;
+      --on-secondary-container: #ffedc7;
+      --tertiary-container: #63221c;
+      --on-tertiary-container: #ffd8d4;
+      --outline: rgba(251, 146, 60, 0.14);
+      --outline-strong: rgba(251, 146, 60, 0.3);
+      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.72);
+      --ripple-color: rgba(251, 146, 60, 0.24);
+      --ripple-on-primary: rgba(59, 19, 0, 0.28);
+      --scrim: rgba(10, 5, 2, 0.56);
+    }
+
+    /* --- 3. BLUE --- */
+    [data-theme="blue"][data-mode="light"] {
+      --bg-canvas: #edf3fc;
+      --bg-glow-1: #bfd9ff;
+      --bg-glow-2: #bdeef5;
+      --surface: #f7fbff;
+      --surface-glass: rgba(247, 251, 255, 0.86);
+      --surface-display: #e2eeff;
+      --surface-btn: #ffffff;
+      --surface-btn-hover: #eef5ff;
+      --surface-sheet: #f5f9ff;
+      --on-surface: #101b2c;
+      --on-surface-variant: #4a5d76;
+      --primary: #2563eb;
+      --on-primary: #ffffff;
+      --primary-container: #d1e3ff;
+      --on-primary-container: #062769;
+      --secondary-container: #cdeef8;
+      --on-secondary-container: #06384d;
+      --tertiary-container: #e3dcff;
+      --on-tertiary-container: #2c1770;
+      --outline: rgba(37, 99, 235, 0.15);
+      --outline-strong: rgba(37, 99, 235, 0.3);
+      --shadow-shell: 0 30px 68px -18px rgba(29, 78, 216, 0.2), 0 8px 24px -8px rgba(29, 78, 216, 0.08);
+      --ripple-color: rgba(37, 99, 235, 0.22);
+      --ripple-on-primary: rgba(255, 255, 255, 0.36);
+      --scrim: rgba(8, 16, 30, 0.36);
+    }
+
+    [data-theme="blue"][data-mode="dark"] {
+      --bg-canvas: #0b111b;
+      --bg-glow-1: #122f63;
+      --bg-glow-2: #0e3345;
+      --surface: #121a27;
+      --surface-glass: rgba(18, 26, 39, 0.88);
+      --surface-display: #1b273b;
+      --surface-btn: #192436;
+      --surface-btn-hover: #233147;
+      --surface-sheet: #141d2b;
+      --on-surface: #e8f1ff;
+      --on-surface-variant: #9eb2cf;
+      --primary: #7ab3ff;
+      --on-primary: #042052;
+      --primary-container: #163b7a;
+      --on-primary-container: #d6e7ff;
+      --secondary-container: #124052;
+      --on-secondary-container: #cceefa;
+      --tertiary-container: #38276e;
+      --on-tertiary-container: #e7e0ff;
+      --outline: rgba(122, 179, 255, 0.14);
+      --outline-strong: rgba(122, 179, 255, 0.28);
+      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.72);
+      --ripple-color: rgba(122, 179, 255, 0.24);
+      --ripple-on-primary: rgba(4, 32, 82, 0.28);
+      --scrim: rgba(4, 8, 16, 0.56);
+    }
+
+    /* --- 4. GREY --- */
+    [data-theme="grey"][data-mode="light"] {
+      --bg-canvas: #ededf0;
+      --bg-glow-1: #d4d6dc;
+      --bg-glow-2: #e2e3e8;
+      --surface: #f9f9fb;
+      --surface-glass: rgba(249, 249, 251, 0.88);
+      --surface-display: #e9eaee;
+      --surface-btn: #ffffff;
+      --surface-btn-hover: #f1f2f5;
+      --surface-sheet: #f7f7f9;
+      --on-surface: #18191c;
+      --on-surface-variant: #5a5d66;
+      --primary: #4b5563;
+      --on-primary: #ffffff;
+      --primary-container: #d8dbe2;
+      --on-primary-container: #1f242c;
+      --secondary-container: #e3e5ea;
+      --on-secondary-container: #2b303a;
+      --tertiary-container: #d5d7dd;
+      --on-tertiary-container: #262930;
+      --outline: rgba(75, 85, 99, 0.15);
+      --outline-strong: rgba(75, 85, 99, 0.3);
+      --shadow-shell: 0 30px 68px -18px rgba(24, 25, 28, 0.18), 0 8px 24px -8px rgba(24, 25, 28, 0.08);
+      --ripple-color: rgba(75, 85, 99, 0.2);
+      --ripple-on-primary: rgba(255, 255, 255, 0.34);
+      --scrim: rgba(16, 17, 20, 0.36);
+    }
+
+    [data-theme="grey"][data-mode="dark"] {
+      --bg-canvas: #101113;
+      --bg-glow-1: #2a2d33;
+      --bg-glow-2: #1f2126;
+      --surface: #181a1d;
+      --surface-glass: rgba(24, 26, 29, 0.9);
+      --surface-display: #24262b;
+      --surface-btn: #212328;
+      --surface-btn-hover: #2c2f36;
+      --surface-sheet: #1a1c20;
+      --on-surface: #f1f2f5;
+      --on-surface-variant: #a6aab4;
+      --primary: #cbd5e1;
+      --on-primary: #14171c;
+      --primary-container: #383c44;
+      --on-primary-container: #eceff4;
+      --secondary-container: #31343b;
+      --on-secondary-container: #e3e6ec;
+      --tertiary-container: #40444d;
+      --on-tertiary-container: #f0f2f6;
+      --outline: rgba(203, 213, 225, 0.12);
+      --outline-strong: rgba(203, 213, 225, 0.26);
+      --shadow-shell: 0 34px 74px -14px rgba(0, 0, 0, 0.76);
+      --ripple-color: rgba(203, 213, 225, 0.22);
+      --ripple-on-primary: rgba(20, 23, 28, 0.26);
+      --scrim: rgba(4, 5, 7, 0.6);
+    }
+
+    /* =========================================
+       GLOBAL & AMBIENT DYNAMIC CANVAS
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-optical-sizing: auto;
+      background-color: var(--bg-canvas);
+      color: var(--on-surface);
+      overflow: hidden;
+      position: relative;
+      transition: background-color 0.55s var(--spring-smooth), color 0.35s ease;
+    }
+
+    button {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-optical-sizing: auto;
+    }
+
+    button:focus-visible,
+    .display-screen:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+      opacity: 0.7;
+      will-change: transform;
+      transition: background-color 0.65s ease, opacity 0.5s ease;
+    }
+
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: var(--bg-glow-1);
+      top: -110px;
+      left: -80px;
+      animation: floatBlobA 16s ease-in-out infinite alternate;
+    }
+
+    .blob-2 {
+      width: 460px;
+      height: 460px;
+      background: var(--bg-glow-2);
+      bottom: -120px;
+      right: -80px;
+      animation: floatBlobB 18s ease-in-out infinite alternate;
+    }
+
+    .blob-3 {
+      width: 280px;
+      height: 280px;
+      background: var(--primary-container);
+      top: 42%;
+      left: 52%;
+      opacity: 0.4;
+      animation: floatBlobC 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBlobA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(44px, 34px, 0) scale(1.14); }
+    }
+
+    @keyframes floatBlobB {
+      0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+      100% { transform: translate3d(-40px, -32px, 0) scale(0.94); }
+    }
+
+    @keyframes floatBlobC {
+      0%   { transform: translate3d(-50%, -50%, 0) scale(0.9); }
+      100% { transform: translate3d(-35%, -62%, 0) scale(1.18); }
+    }
+
+    /* =========================================
+       CALCULATOR SHELL
+       ========================================= */
+    .calculator {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 416px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(24px) saturate(135%);
+      -webkit-backdrop-filter: blur(24px) saturate(135%);
+      border-radius: var(--radius-shell);
+      padding: 16px;
+      box-shadow: var(--shadow-shell);
+      border: 1px solid var(--outline);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition:
+        background-color 0.45s var(--spring-smooth),
+        box-shadow 0.45s ease,
+        border-color 0.45s ease;
+      animation: shellEntrance 0.75s var(--spring-expressive) both;
+    }
+
+    @keyframes shellEntrance {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* =========================================
+       FLOATING TOAST NOTIFICATION
+       ========================================= */
+    .toast {
+      position: absolute;
+      top: max(18px, calc(env(safe-area-inset-top) + 10px));
+      left: 50%;
+      transform: translate3d(-50%, -22px, 0) scale(0.86);
+      background: var(--on-surface);
+      color: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      transition:
+        transform 0.48s var(--spring-expressive),
+        opacity 0.24s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    /* =========================================
+       EXPRESSIVE DISPLAY CARD
+       ========================================= */
+    .display-card {
+      position: relative;
+      background: var(--surface-display);
+      border-radius: var(--radius-display);
+      padding: 15px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-height: 205px;
+      overflow: hidden;
+      transition: background-color 0.45s var(--spring-smooth);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        transform 0.42s var(--spring-expressive),
+        background-color 0.3s ease,
+        color 0.3s ease;
+    }
+
+    .status-chip:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: scale(1.04);
+    }
+
+    .status-chip:active {
+      transform: scale(0.9);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      transition: background-color 0.35s ease;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+      transition:
+        transform 0.48s var(--spring-expressive),
+        border-radius 0.36s var(--spring-snappy),
+        background-color 0.3s ease,
+        color 0.3s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--on-surface);
+      transform: scale(1.07);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.86);
+      border-radius: 13px;
+    }
+
+    .icon-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: 14px;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      transition: transform 0.55s var(--spring-expressive);
+      pointer-events: none;
+    }
+
+    .icon-btn.spin-icon svg {
+      transform: rotate(90deg);
+    }
+
+    .icon-btn.rotate-icon svg {
+      transform: rotate(180deg);
+    }
+
+    /* Display Screen */
+    .display-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      text-align: right;
+      min-height: 126px;
+      padding-top: 6px;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .prev-expression {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      min-height: 22px;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition:
+        opacity 0.28s ease,
+        transform 0.48s var(--spring-snappy);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prev-expression.visible {
+      opacity: 0.85;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .expression-scroll {
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      display: flex;
+      justify-content: flex-end;
+      scroll-behavior: smooth;
+    }
+
+    .expression-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .expression-display {
+      font-family: var(--font-display);
+      font-size: 3.35rem;
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--on-surface);
+      white-space: nowrap;
+      transform-origin: right center;
+      transition:
+        font-size 0.32s var(--spring-smooth),
+        color 0.3s ease;
+    }
+
+    .expression-display.result-pop {
+      animation: resultPromote 0.56s var(--spring-expressive);
+    }
+
+    .expression-display.clear-pulse {
+      animation: clearPulse 0.42s var(--spring-snappy);
+    }
+
+    .expression-display.error-shake {
+      animation: errorShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      color: var(--on-tertiary-container);
+    }
+
+    @keyframes resultPromote {
+      0%   { transform: translate3d(0, 22px, 0) scale(0.74); opacity: 0.45; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+
+    @keyframes clearPulse {
+      0%   { transform: scale(0.84); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20%, 60% { transform: translate3d(-8px, 0, 0); }
+      40%, 80% { transform: translate3d(8px, 0, 0); }
+    }
+
+    .char-pop {
+      display: inline-block;
+      animation: charSpringIn 0.38s var(--spring-expressive) both;
+    }
+
+    .char-op {
+      color: var(--primary);
+      padding: 0 2px;
+      transition: color 0.35s ease;
+    }
+
+    @keyframes charSpringIn {
+      0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.58); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .live-preview {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      min-height: 30px;
+      margin-top: 2px;
+      opacity: 0;
+      transform: translate3d(0, -8px, 0) scale(0.94);
+      transition:
+        opacity 0.25s ease,
+        transform 0.45s var(--spring-snappy),
+        color 0.3s ease;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .live-preview.visible {
+      opacity: 0.86;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* =========================================
+       SLIDE-DOWN HISTORY OVERLAY
+       ========================================= */
+    .history-drawer {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-display);
+      z-index: 12;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-display);
+      transform: translate3d(0, -104%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.54s var(--spring-snappy),
+        opacity 0.28s ease;
+    }
+
+    .history-drawer.open {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .history-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-pill-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        transform 0.4s var(--spring-expressive),
+        background-color 0.25s ease,
+        color 0.25s ease;
+    }
+
+    .text-pill-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .text-pill-btn:active {
+      transform: scale(0.88);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: none;
+      border-radius: 18px;
+      padding: 10px 14px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      touch-action: manipulation;
+      transition:
+        transform 0.42s var(--spring-expressive),
+        background-color 0.2s ease;
+      animation: itemSlideIn 0.42s var(--spring-snappy) both;
+    }
+
+    .history-item:hover {
+      background: var(--surface-btn-hover);
+      transform: scale(0.99);
+    }
+
+    .history-item:active {
+      transform: scale(0.94);
+    }
+
+    @keyframes itemSlideIn {
+      from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.95); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .history-expr {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .history-res {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .history-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    /* =========================================
+       EXPANDABLE SCIENTIFIC EXPRESSIVE DRAWER
+       ========================================= */
+    .sci-toggle-row {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 4px;
+      flex-shrink: 0;
+    }
+
+    .sci-handle {
+      border: none;
+      background: var(--surface-display);
+      color: var(--on-surface-variant);
+      padding: 5px 18px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        transform 0.45s var(--spring-expressive),
+        background-color 0.28s ease,
+        color 0.28s ease;
+    }
+
+    .sci-handle:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .sci-handle:active {
+      transform: scale(0.9);
+    }
+
+    .sci-handle svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.52s var(--spring-expressive);
+    }
+
+    .sci-handle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .sci-panel-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      flex-shrink: 0;
+      transform: translate3d(0, -6px, 0);
+      transition:
+        grid-template-rows 0.48s var(--spring-snappy),
+        opacity 0.3s ease,
+        transform 0.46s var(--spring-snappy),
+        margin 0.38s ease;
+      margin-bottom: 0;
+    }
+
+    .sci-panel-wrapper.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      margin-bottom: 10px;
+    }
+
+    .sci-panel-inner {
+      overflow: hidden;
+      padding: 4px 2px;
+    }
+
+    .sci-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .sci-btn {
+      height: 42px;
+      border: none;
+      border-radius: 16px;
+      background: var(--surface-display);
+      color: var(--on-surface);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+      transition:
+        transform 0.46s var(--spring-expressive),
+        border-radius 0.34s var(--spring-snappy),
+        background-color 0.25s ease,
+        color 0.25s ease;
+    }
+
+    .sci-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate3d(0, -1px, 0) scale(1.03);
+    }
+
+    .sci-btn:active,
+    .sci-btn.is-pressed {
+      transform: scale(0.86);
+      border-radius: 10px;
+    }
+
+    /* =========================================
+       KEYPAD WITH EXPRESSIVE SHAPE MORPHING
+       ========================================= */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+      padding-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .key {
+      position: relative;
+      height: 72px;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 1.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      touch-action: manipulation;
+      will-change: transform, border-radius;
+      animation: keyEntrance 0.62s var(--spring-expressive) backwards;
+      animation-delay: calc(var(--i, 0) * 18ms);
+      transition:
+        transform 0.5s var(--spring-expressive),
+        border-radius 0.38s var(--spring-snappy),
+        background-color 0.28s ease,
+        color 0.28s ease,
+        box-shadow 0.32s ease;
+    }
+
+    @keyframes keyEntrance {
+      0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.82); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .key-num {
+      border-radius: var(--radius-num);
+      background: var(--surface-btn);
+      color: var(--on-surface);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .key-num:hover {
+        background: var(--surface-btn-hover);
+        transform: scale(1.035);
+      }
+    }
+
+    .key-num:active,
+    .key-num.is-pressed {
+      transform: scale(0.88);
+      border-radius: var(--radius-num);   /* stay round while held */
+      background: var(--surface-btn-hover);
+    }
+
+    .key-fn {
+      border-radius: 999px;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      font-size: 1.46rem;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .key-fn:hover {
+        filter: brightness(0.97);
+        transform: scale(1.04);
+      }
+    }
+
+    .key-fn:active,
+    .key-fn.is-pressed {
+      transform: scale(0.86);
+      border-radius: 999px;
+    }
+
+    .key-clear {
+      border-radius: 999px;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 1.36rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .key-clear:hover {
+        filter: brightness(0.97);
+        transform: scale(1.045) rotate(-2deg);
+      }
+    }
+
+    .key-clear:active,
+    .key-clear.is-pressed {
+      transform: scale(0.85) rotate(0deg);
+      border-radius: 999px;
+    }
+
+    .key-op {
+      border-radius: var(--radius-op);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 2rem;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .key-op:hover {
+        filter: brightness(0.97);
+        transform: scale(1.045);
+      }
+    }
+
+    .key-op:active,
+    .key-op.is-pressed {
+      transform: scale(0.85);
+      border-radius: var(--radius-op-pressed);
+    }
+
+    .key-equals {
+      border-radius: var(--radius-equals);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 2.08rem;
+      box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--primary) 58%, transparent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .key-equals:hover {
+        transform: scale(1.055);
+        box-shadow: 0 14px 28px -6px color-mix(in srgb, var(--primary) 68%, transparent);
+      }
+    }
+
+    .key-equals:active,
+    .key-equals.is-pressed {
+      transform: scale(0.84);
+      border-radius: var(--radius-equals-pressed);
+    }
+
+    .key svg {
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       MATERIAL EXPRESSIVE RIPPLE
+       ========================================= */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: var(--ripple-color);
+      pointer-events: none;
+      animation: rippleExpand 0.68s var(--ease-out-expo) forwards;
+    }
+
+    .key-equals .ripple,
+    .icon-btn.active .ripple {
+      background: var(--ripple-on-primary);
+    }
+
+    @keyframes rippleExpand {
+      0%   { transform: scale(0); opacity: 0.9; }
+      100% { transform: scale(2.9); opacity: 0; }
+    }
+
+    /* =========================================
+       SETTINGS BOTTOM SHEET (M3 EXPRESSIVE)
+       ========================================= */
+    .sheet-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: var(--scrim);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s ease;
+    }
+
+    .sheet-scrim.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      max-height: 88%;
+      background: var(--surface-sheet);
+      border-radius: 34px 34px 0 0;
+      padding: 12px 20px max(22px, calc(env(safe-area-inset-bottom) + 16px));
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.22);
+      border-top: 1px solid var(--outline);
+      transform: translate3d(0, 106%, 0);
+      pointer-events: none;
+      will-change: transform;
+      transition:
+        transform 0.56s var(--spring-snappy),
+        background-color 0.4s ease;
+    }
+
+    .settings-sheet.open {
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--outline-strong);
+      margin: 0 auto 12px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+    }
+
+    .setting-card {
+      background: var(--surface-display);
+      border-radius: 24px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 0.4s ease;
+    }
+
+    .setting-section-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+
+    /* 4-Color Expressive Picker Grid */
+    .color-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .color-option {
+      border: 2px solid transparent;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        transform 0.46s var(--spring-expressive),
+        border-color 0.28s ease,
+        background-color 0.28s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .color-option:hover {
+      transform: translate3d(0, -2px, 0) scale(1.03);
+    }
+
+    .color-option:active {
+      transform: scale(0.9);
+    }
+
+    .color-option.active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 42%, transparent);
+    }
+
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition:
+        transform 0.46s var(--spring-expressive),
+        border-radius 0.34s var(--spring-snappy);
+    }
+
+    .color-option.active .color-dot {
+      border-radius: 9px;
+      transform: scale(1.08);
+    }
+
+    .color-dot svg {
+      width: 14px;
+      height: 14px;
+      color: #ffffff;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s ease, transform 0.4s var(--spring-expressive);
+    }
+
+    .color-option.active .color-dot svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .color-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      transition: color 0.25s ease;
+    }
+
+    .color-option.active .color-name {
+      color: var(--on-primary-container);
+    }
+
+    /* Segmented Pill Control */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        transform 0.4s var(--spring-expressive),
+        background-color 0.28s ease,
+        color 0.28s ease;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.92);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    /* Setting Toggle Row */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .setting-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .setting-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .setting-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .setting-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .setting-desc {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    /* Material 3 Expressive Switch */
+    .m3-switch {
+      position: relative;
+      width: 54px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid var(--on-surface-variant);
+      background: var(--surface);
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition:
+        background-color 0.32s var(--spring-smooth),
+        border-color 0.32s var(--spring-smooth);
+    }
+
+    .m3-switch .thumb {
+      position: absolute;
+      top: 50%;
+      left: 5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--on-surface-variant);
+      color: var(--surface);
+      display: grid;
+      place-items: center;
+      transform: translate3d(0, -50%, 0);
+      transition:
+        transform 0.48s var(--spring-expressive),
+        width 0.34s var(--spring-snappy),
+        height 0.34s var(--spring-snappy),
+        background-color 0.28s ease;
+    }
+
+    .m3-switch:active .thumb {
+      width: 24px;
+      height: 24px;
+    }
+
+    .m3-switch[aria-checked="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .m3-switch[aria-checked="true"] .thumb {
+      width: 24px;
+      height: 24px;
+      background: var(--on-primary);
+      color: var(--primary);
+      transform: translate3d(20px, -50%, 0);
+    }
+
+    .m3-switch .thumb svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.22s ease, transform 0.38s var(--spring-expressive);
+    }
+
+    .m3-switch[aria-checked="true"] .thumb svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .sub-options {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 0.44s var(--spring-snappy),
+        opacity 0.28s ease;
+    }
+
+    .sub-options.visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .sub-options-inner {
+      overflow: hidden;
+      padding-top: 2px;
+    }
+
+    /* =========================================
+       NATIVE FULL-SCREEN MOBILE PHONE LAYOUT
+       ========================================= */
+    @media (max-width: 520px) {
+      body {
+        padding: 0;
+        display: block;
+      }
+
+      .calculator {
+        max-width: 100%;
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+        animation: none;
+      }
+
+      .display-card {
+        border-radius: 30px;
+      }
+
+      .key {
+        height: clamp(62px, 8.8dvh, 78px);
+        font-size: clamp(1.6rem, 6vw, 1.9rem);
+      }
+
+      .expression-display {
+        font-size: 3.1rem;
+      }
+    }
+
+    /* =========================================
+       ACCESSIBILITY: REDUCED MOTION
+       ========================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .blob {
+        animation: none !important;
+      }
+
+      .ripple {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <main class="calculator" role="application" aria-label="Material 3 Expressive Calculator">
+    <!-- Floating Copy / Feedback Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+    <!-- Display Card -->
+    <section class="display-card">
+      <div class="top-bar">
+        <div class="top-bar-group">
+          <button class="icon-btn" id="historyBtn" title="Calculation history" aria-label="Toggle history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </button>
+
+          <button class="status-chip" id="angleChip" title="Toggle Degrees / Radians" aria-label="Toggle angle unit, currently degrees">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="angleLabel">DEG</span>
+          </button>
+        </div>
+
+        <div class="top-bar-group">
+          <button class="icon-btn" id="modeBtn" title="Toggle dark mode" aria-label="Switch to dark mode">
+            <svg id="modeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="settingsBtn" title="App settings" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="display-screen"
+        id="displayScreen"
+        role="button"
+        tabindex="0"
+        title="Tap to copy value"
+        aria-label="Calculator display, tap or press Enter to copy value"
+        aria-live="polite"
+      >
+        <div class="prev-expression" id="prevExpression"></div>
+        <div class="expression-scroll" id="exprScroll">
+          <div class="expression-display" id="expressionDisplay">0</div>
+        </div>
+        <div class="live-preview" id="livePreview"></div>
+      </div>
+
+      <!-- Slide-Down History Drawer -->
+      <div class="history-drawer" id="historyDrawer" role="region" aria-label="Calculation history" aria-hidden="true">
+        <div class="history-header">
+          <span class="history-title">History</span>
+          <div class="history-actions">
+            <button class="text-pill-btn" id="clearHistoryBtn" aria-label="Clear history">Clear</button>
+            <button class="text-pill-btn" id="closeHistoryBtn" aria-label="Close history">Done</button>
+          </div>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">No calculations yet</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scientific Drawer Toggle -->
+    <div class="sci-toggle-row">
+      <button class="sci-handle" id="sciToggle" aria-expanded="false" aria-controls="sciPanel" aria-label="Toggle scientific functions">
+        <span>Scientific</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sci-panel-wrapper" id="sciPanel">
+      <div class="sci-panel-inner">
+        <div class="sci-grid">
+          <button class="sci-btn" data-insert="√(" data-key="r" title="Square root" aria-label="Square root">√</button>
+          <button class="sci-btn" data-insert="π" data-key="p" title="Pi" aria-label="Pi">π</button>
+          <button class="sci-btn" data-insert="^" data-key="^" title="Power" aria-label="Power">^</button>
+          <button class="sci-btn" data-insert="!" data-key="!" title="Factorial" aria-label="Factorial">!</button>
+          <button class="sci-btn" data-insert="e" data-key="e" title="Euler's number" aria-label="Euler's number">e</button>
+
+          <button class="sci-btn" data-insert="sin(" title="Sine" aria-label="Sine">sin</button>
+          <button class="sci-btn" data-insert="cos(" title="Cosine" aria-label="Cosine">cos</button>
+          <button class="sci-btn" data-insert="tan(" title="Tangent" aria-label="Tangent">tan</button>
+          <button class="sci-btn" data-insert="log(" title="Log base 10" aria-label="Logarithm base 10">log</button>
+          <button class="sci-btn" data-insert="ln(" title="Natural log" aria-label="Natural logarithm">ln</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Keypad -->
+    <section class="keypad" aria-label="Calculator keypad">
+      <button class="key key-clear" style="--i:0" data-action="clear" data-key="Escape" aria-label="All clear">AC</button>
+      <button class="key key-fn" style="--i:1" data-action="paren" data-key="(" aria-label="Parentheses">( )</button>
+      <button class="key key-fn" style="--i:2" data-insert="%" data-key="%" aria-label="Percent">%</button>
+      <button class="key key-op" style="--i:3" data-insert="÷" data-key="/" aria-label="Divide">÷</button>
+
+      <button class="key key-num" style="--i:4" data-insert="7" data-key="7" aria-label="7">7</button>
+      <button class="key key-num" style="--i:5" data-insert="8" data-key="8" aria-label="8">8</button>
+      <button class="key key-num" style="--i:6" data-insert="9" data-key="9" aria-label="9">9</button>
+      <button class="key key-op" style="--i:7" data-insert="×" data-key="*" aria-label="Multiply">×</button>
+
+      <button class="key key-num" style="--i:8" data-insert="4" data-key="4" aria-label="4">4</button>
+      <button class="key key-num" style="--i:9" data-insert="5" data-key="5" aria-label="5">5</button>
+      <button class="key key-num" style="--i:10" data-insert="6" data-key="6" aria-label="6">6</button>
+      <button class="key key-op" style="--i:11" data-insert="−" data-key="-" aria-label="Subtract">−</button>
+
+      <button class="key key-num" style="--i:12" data-insert="1" data-key="1" aria-label="1">1</button>
+      <button class="key key-num" style="--i:13" data-insert="2" data-key="2" aria-label="2">2</button>
+      <button class="key key-num" style="--i:14" data-insert="3" data-key="3" aria-label="3">3</button>
+      <button class="key key-op" style="--i:15" data-insert="+" data-key="+" aria-label="Add">+</button>
+
+      <button class="key key-num" style="--i:16" data-insert="0" data-key="0" aria-label="0">0</button>
+      <button class="key key-num" style="--i:17" data-insert="." data-key="." aria-label="Decimal point">.</button>
+      <button class="key key-num" style="--i:18" data-action="backspace" data-key="Backspace" aria-label="Backspace">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+          <line x1="18" y1="9" x2="12" y2="15"/>
+          <line x1="12" y1="9" x2="18" y2="15"/>
+        </svg>
+      </button>
+      <button class="key key-equals" style="--i:19" data-action="equals" data-key="Enter" aria-label="Equals">=</button>
+    </section>
+
+    <!-- Settings Bottom Sheet Scrim & Dialog -->
+    <div class="sheet-scrim" id="sheetScrim" aria-hidden="true"></div>
+
+    <aside
+      class="settings-sheet"
+      id="settingsSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settingsTitle"
+      aria-hidden="true"
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="settingsTitle">Settings</h2>
+        <button class="text-pill-btn" id="closeSettingsBtn" aria-label="Close settings">Done</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- App Color Card (4 Colors: Purple, Orange, Blue, Grey) -->
+        <div class="setting-card">
+          <span class="setting-section-label">App Color</span>
+
+          <div class="color-grid-4" id="colorGrid" role="radiogroup" aria-label="App color">
+            <button class="color-option active" role="radio" aria-checked="true" data-theme-val="purple" aria-label="Purple theme">
+              <span class="color-dot" style="background:#7c3aed">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="color-name">Purple</span>
+            </button>
+
+            <button class="color-option" role="radio" aria-checked="false" data-theme-val="orange" aria-label="Orange theme">
+              <span class="color-dot" style="background:#ea580c">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="color-name">Orange</span>
+            </button>
+
+            <button class="color-option" role="radio" aria-checked="false" data-theme-val="blue" aria-label="Blue theme">
+              <span class="color-dot" style="background:#2563eb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="color-name">Blue</span>
+            </button>
+
+            <button class="color-option" role="radio" aria-checked="false" data-theme-val="grey" aria-label="Grey theme">
+              <span class="color-dot" style="background:#5b6472">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="color-name">Grey</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Keyboard Sound & Haptics Card -->
+        <div class="setting-card">
+          <span class="setting-section-label">Keyboard Sound & Haptics</span>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2"/>
+                  <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+                </svg>
+              </div>
+              <div class="setting-text">
+                <span class="setting-name">Keyboard Sound</span>
+                <span class="setting-desc">Realistic switch & keycap audio</span>
+              </div>
+            </div>
+            <button class="m3-switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="Toggle keyboard sound">
+              <span class="thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="sub-options visible" id="soundStyleWrap">
+            <div class="sub-options-inner">
+              <div class="segmented-control" id="soundStyleSegment" role="radiogroup" aria-label="Keyboard sound style">
+                <button class="seg-btn active" role="radio" aria-checked="true" data-sound-style="thock" aria-label="Thock keyboard sound">Thock</button>
+                <button class="seg-btn" role="radio" aria-checked="false" data-sound-style="clicky" aria-label="Clicky keyboard sound">Clicky</button>
+                <button class="seg-btn" role="radio" aria-checked="false" data-sound-style="soft" aria-label="Soft keyboard sound">Soft</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="4" width="12" height="16" rx="2"/>
+                  <path d="M2 8v8"/>
+                  <path d="M22 8v8"/>
+                </svg>
+              </div>
+              <div class="setting-text">
+                <span class="setting-name">Vibration</span>
+                <span class="setting-desc">Haptic feedback on key press</span>
+              </div>
+            </div>
+            <button class="m3-switch" id="vibeSwitch" role="switch" aria-checked="true" aria-label="Toggle vibration">
+              <span class="thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      // =========================================
+      // REGISTER OFFLINE PWA SERVICE WORKER
+      // =========================================
+      if ('serviceWorker' in navigator && !window.Capacitor) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // =========================================
+      // STRICT PERSISTENT STATE VALIDATION
+      // =========================================
+      const STORAGE_KEY = 'm3_expressive_calc_v4';
+      const VALID_THEMES = new Set(['purple', 'orange', 'blue', 'grey']);
+      const VALID_MODES = new Set(['light', 'dark']);
+      const VALID_SOUNDS = new Set(['thock', 'clicky', 'soft']);
+      const VALID_ANGLES = new Set(['DEG', 'RAD']);
+      const MAX_HISTORY_ENTRIES = 30;
+      const MAX_EXPR_LEN = 200;
+      const MAX_RES_LEN = 64;
+
+      const STATUS_BAR_HEX = {
+        purple: { light: '#f3edf9', dark: '#100c16' },
+        orange: { light: '#fcf3ec', dark: '#160f0b' },
+        blue:   { light: '#edf3fc', dark: '#0b111b' },
+        grey:   { light: '#ededf0', dark: '#101113' }
+      };
+
+      const defaultSettings = {
+        theme: 'purple',
+        mode: 'light',
+        soundEnabled: true,
+        soundStyle: 'thock',
+        vibeEnabled: true,
+        angleMode: 'DEG'
+      };
+
+      function sanitizeSettings(raw) {
+        const clean = { ...defaultSettings };
+        if (!raw || typeof raw !== 'object') return clean;
+        if (typeof raw.theme === 'string' && VALID_THEMES.has(raw.theme)) clean.theme = raw.theme;
+        if (typeof raw.mode === 'string' && VALID_MODES.has(raw.mode)) clean.mode = raw.mode;
+        if (typeof raw.soundEnabled === 'boolean') clean.soundEnabled = raw.soundEnabled;
+        if (typeof raw.soundStyle === 'string' && VALID_SOUNDS.has(raw.soundStyle)) clean.soundStyle = raw.soundStyle;
+        if (typeof raw.vibeEnabled === 'boolean') clean.vibeEnabled = raw.vibeEnabled;
+        if (typeof raw.angleMode === 'string' && VALID_ANGLES.has(raw.angleMode)) clean.angleMode = raw.angleMode;
+        return clean;
+      }
+
+      function sanitizeHistory(raw) {
+        if (!Array.isArray(raw)) return [];
+        const clean = [];
+        for (const item of raw) {
+          if (clean.length >= MAX_HISTORY_ENTRIES) break;
+          if (!item || typeof item !== 'object') continue;
+          if (typeof item.expr !== 'string' || typeof item.res !== 'string') continue;
+          const expr = item.expr.trim();
+          const res = item.res.trim();
+          if (!expr || !res) continue;
+          if (expr.length > MAX_EXPR_LEN || res.length > MAX_RES_LEN) continue;
+          clean.push({ expr, res });
+        }
+        return clean;
+      }
+
+      let settings = { ...defaultSettings };
+      let history = [];
+
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (parsed && typeof parsed === 'object') {
+          settings = sanitizeSettings(parsed.settings);
+          history = sanitizeHistory(parsed.history);
+        }
+      } catch {
+        settings = { ...defaultSettings };
+        history = [];
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings, history }));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      let expression = '';
+      let justEvaluated = false;
+
+      // DOM References
+      const root = document.documentElement;
+      const metaThemeColor = document.getElementById('metaThemeColor');
+      const displayEl = document.getElementById('expressionDisplay');
+      const exprScrollEl = document.getElementById('exprScroll');
+      const prevExprEl = document.getElementById('prevExpression');
+      const livePreviewEl = document.getElementById('livePreview');
+      const displayScreen = document.getElementById('displayScreen');
+      const toastEl = document.getElementById('toast');
+
+      const historyDrawer = document.getElementById('historyDrawer');
+      const historyListEl = document.getElementById('historyList');
+      const historyBtn = document.getElementById('historyBtn');
+
+      const modeBtn = document.getElementById('modeBtn');
+      const modeIcon = document.getElementById('modeIcon');
+      const angleChip = document.getElementById('angleChip');
+      const angleLabel = document.getElementById('angleLabel');
+
+      const sciToggle = document.getElementById('sciToggle');
+      const sciPanel = document.getElementById('sciPanel');
+
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsSheet = document.getElementById('settingsSheet');
+      const sheetScrim = document.getElementById('sheetScrim');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+
+      const soundSwitch = document.getElementById('soundSwitch');
+      const vibeSwitch = document.getElementById('vibeSwitch');
+      const soundStyleWrap = document.getElementById('soundStyleWrap');
+
+      const OPERATORS = new Set(['+', '−', '×', '÷', '^']);
+
+      // =========================================
+      // APPLY 4-THEME SYSTEM + NATIVE STATUS BAR
+      // =========================================
+      function applyTheme(theme, mode) {
+        root.setAttribute('data-theme', theme);
+        root.setAttribute('data-mode', mode);
+
+        const dark = mode === 'dark';
+        const barColor = (STATUS_BAR_HEX[theme] && STATUS_BAR_HEX[theme][mode]) || '#f3edf9';
+        if (metaThemeColor) metaThemeColor.setAttribute('content', barColor);
+
+        try {
+          const StatusBar = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+          if (StatusBar) {
+            StatusBar.setBackgroundColor({ color: barColor }).catch(() => {});
+            StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(() => {});
+          }
+        } catch {
+          // Safe web fallback
+        }
+
+        const SUN_PATH = `
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        `;
+        const MOON_PATH = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+        modeIcon.innerHTML = dark ? SUN_PATH : MOON_PATH;
+        modeBtn.classList.toggle('rotate-icon', dark);
+        modeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+
+      // =========================================
+      // REALISTIC KEYBOARD SOUND SYNTHESIZER
+      // (3 Keyboard Profiles: Thock, Clicky, Soft)
+      // =========================================
+      let audioCtx = null;
+      let noiseBuffer = null;
+
+      function ensureAudio() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+          const length = Math.floor(audioCtx.sampleRate * 0.08);
+          noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playNoiseBurst(ctx, { start, duration, filterType, freq, q = 1.8, gain = 0.2 }) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(freq, start);
+        filter.Q.setValueAtTime(q, start);
+
+        const amp = ctx.createGain();
+        amp.gain.setValueAtTime(0.0001, start);
+        amp.gain.linearRampToValueAtTime(gain, start + 0.002);
+        amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        src.connect(filter);
+        filter.connect(amp);
+        amp.connect(ctx.destination);
+
+        src.start(start);
+        src.stop(start + duration + 0.005);
+      }
+
+      function playKeyBody(ctx, { start, duration, freqStart, freqEnd, type = 'triangle', gain = 0.16 }) {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, start);
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, start + duration);
+
+        amp.gain.setValueAtTime(0.0001, start);
+        amp.gain.linearRampToValueAtTime(gain, start + 0.0025);
+        amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        osc.connect(amp);
+        amp.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.005);
+      }
+
+      function playKeyboardSound(kind = 'num') {
+        if (!settings.soundEnabled) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const style = settings.soundStyle;
+        const jitter = 0.965 + Math.random() * 0.07;
+
+        if (kind === 'error') {
+          playKeyBody(ctx, { start: now, duration: 0.055, freqStart: 145, freqEnd: 65, type: 'triangle', gain: 0.22 });
+          playKeyBody(ctx, { start: now + 0.075, duration: 0.06, freqStart: 120, freqEnd: 55, type: 'triangle', gain: 0.2 });
+          return;
+        }
+
+        if (style === 'thock') {
+          if (kind === 'equals') {
+            playNoiseBurst(ctx, { start: now, duration: 0.018, filterType: 'bandpass', freq: 1650, q: 1.4, gain: 0.24 });
+            playKeyBody(ctx, { start: now, duration: 0.065, freqStart: 155, freqEnd: 56, type: 'triangle', gain: 0.28 });
+            playKeyBody(ctx, { start: now + 0.012, duration: 0.04, freqStart: 310, freqEnd: 115, type: 'sine', gain: 0.1 });
+          } else if (kind === 'clear') {
+            playNoiseBurst(ctx, { start: now, duration: 0.016, filterType: 'bandpass', freq: 1950, q: 1.6, gain: 0.2 });
+            playKeyBody(ctx, { start: now, duration: 0.052, freqStart: 175, freqEnd: 68, type: 'triangle', gain: 0.24 });
+          } else if (kind === 'op') {
+            playNoiseBurst(ctx, { start: now, duration: 0.015, filterType: 'bandpass', freq: 2300 * jitter, q: 1.8, gain: 0.2 });
+            playKeyBody(ctx, { start: now, duration: 0.048, freqStart: 205 * jitter, freqEnd: 78, type: 'triangle', gain: 0.22 });
+          } else {
+            playNoiseBurst(ctx, { start: now, duration: 0.014, filterType: 'bandpass', freq: 2500 * jitter, q: 2.0, gain: 0.19 });
+            playKeyBody(ctx, { start: now, duration: 0.044, freqStart: 220 * jitter, freqEnd: 82, type: 'triangle', gain: 0.2 });
+          }
+        } else if (style === 'clicky') {
+          if (kind === 'equals') {
+            playNoiseBurst(ctx, { start: now, duration: 0.011, filterType: 'highpass', freq: 3400, q: 1.2, gain: 0.26 });
+            playKeyBody(ctx, { start: now, duration: 0.025, freqStart: 980, freqEnd: 260, type: 'triangle', gain: 0.17 });
+            playNoiseBurst(ctx, { start: now + 0.024, duration: 0.012, filterType: 'bandpass', freq: 2400, q: 1.5, gain: 0.2 });
+            playKeyBody(ctx, { start: now + 0.024, duration: 0.036, freqStart: 240, freqEnd: 95, type: 'triangle', gain: 0.16 });
+          } else if (kind === 'clear') {
+            playNoiseBurst(ctx, { start: now, duration: 0.012, filterType: 'bandpass', freq: 3600, q: 1.8, gain: 0.22 });
+            playKeyBody(ctx, { start: now, duration: 0.024, freqStart: 780, freqEnd: 210, type: 'triangle', gain: 0.16 });
+          } else if (kind === 'op') {
+            playNoiseBurst(ctx, { start: now, duration: 0.01, filterType: 'highpass', freq: 4100 * jitter, q: 1.5, gain: 0.22 });
+            playKeyBody(ctx, { start: now, duration: 0.02, freqStart: 1120 * jitter, freqEnd: 320, type: 'triangle', gain: 0.14 });
+          } else {
+            playNoiseBurst(ctx, { start: now, duration: 0.009, filterType: 'highpass', freq: 4400 * jitter, q: 1.6, gain: 0.21 });
+            playKeyBody(ctx, { start: now, duration: 0.018, freqStart: 1240 * jitter, freqEnd: 360, type: 'triangle', gain: 0.13 });
+          }
+        } else {
+          if (kind === 'equals') {
+            playNoiseBurst(ctx, { start: now, duration: 0.02, filterType: 'lowpass', freq: 920, q: 1.0, gain: 0.2 });
+            playKeyBody(ctx, { start: now, duration: 0.038, freqStart: 205, freqEnd: 92, type: 'sine', gain: 0.17 });
+          } else if (kind === 'clear') {
+            playNoiseBurst(ctx, { start: now, duration: 0.018, filterType: 'lowpass', freq: 1050, q: 1.0, gain: 0.17 });
+            playKeyBody(ctx, { start: now, duration: 0.032, freqStart: 225, freqEnd: 100, type: 'sine', gain: 0.14 });
+          } else {
+            playNoiseBurst(ctx, { start: now, duration: 0.016, filterType: 'lowpass', freq: 1180 * jitter, q: 1.1, gain: 0.15 });
+            playKeyBody(ctx, { start: now, duration: 0.028, freqStart: 260 * jitter, freqEnd: 118, type: 'sine', gain: 0.12 });
+          }
+        }
+      }
+
+      // =========================================
+      // NATIVE CAPACITOR HAPTICS + WEB VIBRATION
+      // =========================================
+      function triggerVibe(kind = 'num') {
+        if (!settings.vibeEnabled) return;
+
+        try {
+          const Haptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+          if (Haptics) {
+            if (kind === 'equals') {
+              Haptics.impact({ style: 'MEDIUM' }).catch(() => {});
+            } else if (kind === 'error') {
+              Haptics.notification({ type: 'ERROR' }).catch(() => {});
+            } else {
+              Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+            }
+            return;
+          }
+        } catch {
+          // Fall through to Web Vibration API
+        }
+
+        if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+        try {
+          if (kind === 'num') navigator.vibrate(11);
+          else if (kind === 'op') navigator.vibrate(16);
+          else if (kind === 'clear') navigator.vibrate([14, 18, 10]);
+          else if (kind === 'equals') navigator.vibrate([14, 22, 20]);
+          else if (kind === 'error') navigator.vibrate([26, 36, 26]);
+          else navigator.vibrate(10);
+        } catch {
+          // Ignore if browser blocks vibration
+        }
+      }
+
+      function feedback(kind = 'num') {
+        playKeyboardSound(kind);
+        triggerVibe(kind);
+      }
+
+      // =========================================
+      // TOAST HELPER
+      // =========================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      // =========================================
+      // SAFE RECURSIVE-DESCENT SCIENTIFIC PARSER
+      // =========================================
+      function factorial(n) {
+        if (n < 0 || !Number.isInteger(n)) throw new Error('Invalid factorial');
+        if (n > 170) throw new Error('Overflow');
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      function cleanTrig(val) {
+        if (Math.abs(val) < 1e-12) return 0;
+        return Number(val.toPrecision(15));
+      }
+
+      function tokenize(expr) {
+        const tokens = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if (ch === ' ') { i++; continue; }
+
+          if (/[0-9.]/.test(ch)) {
+            let numStr = '';
+            let dotCount = 0;
+            while (i < expr.length && /[0-9.]/.test(expr[i])) {
+              if (expr[i] === '.') dotCount++;
+              if (dotCount > 1) throw new Error('Invalid decimal');
+              numStr += expr[i++];
+            }
+            if (numStr === '.') throw new Error('Invalid number');
+            tokens.push({ type: 'NUM', value: parseFloat(numStr) });
+            continue;
+          }
+
+          if (ch === 'π') {
+            tokens.push({ type: 'CONST', value: Math.PI });
+            i++; continue;
+          }
+
+          if (/[a-z]/i.test(ch)) {
+            let word = '';
+            while (i < expr.length && /[a-z]/i.test(expr[i])) {
+              word += expr[i++];
+            }
+            if (word === 'e') {
+              tokens.push({ type: 'CONST', value: Math.E });
+            } else if (['sin', 'cos', 'tan', 'log', 'ln'].includes(word)) {
+              tokens.push({ type: 'FUNC', value: word });
+            } else {
+              throw new Error('Unknown function');
+            }
+            continue;
+          }
+
+          if ('+−-×*÷/^√%!()'.includes(ch)) {
+            const normalized = ch === '−' ? '-' : ch === '×' ? '*' : ch === '÷' ? '/' : ch;
+            tokens.push({ type: 'OP', value: normalized });
+            i++; continue;
+          }
+
+          throw new Error('Unexpected symbol');
+        }
+        return tokens;
+      }
+
+      function evaluateExpression(rawExpr) {
+        if (!rawExpr) return null;
+
+        let balanced = rawExpr;
+        let openCount = 0;
+        for (const ch of balanced) {
+          if (ch === '(') openCount++;
+          else if (ch === ')') openCount--;
+        }
+        if (openCount > 0) balanced += ')'.repeat(openCount);
+
+        const tokens = tokenize(balanced);
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const consume = () => tokens[pos++];
+
+        function parseExpression() {
+          let left = parseTerm().value;
+          while (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const right = parseTerm();
+            if (right.isPercent) {
+              const delta = left * right.value;
+              left = op === '+' ? left + delta : left - delta;
+            } else {
+              left = op === '+' ? left + right.value : left - right.value;
+            }
+          }
+          return left;
+        }
+
+        function isImplicitMultiplyNext() {
+          const next = peek();
+          if (!next) return false;
+          return (
+            next.type === 'NUM' ||
+            next.type === 'CONST' ||
+            next.type === 'FUNC' ||
+            (next.type === 'OP' && (next.value === '(' || next.value === '√'))
+          );
+        }
+
+        function parseTerm() {
+          const first = parseUnary();
+          let left = first.value;
+          let isPercent = first.isPercent;
+
+          while (peek()) {
+            if (peek().type === 'OP' && (peek().value === '*' || peek().value === '/')) {
+              const op = consume().value;
+              const right = parseUnary().value;
+              if (op === '/' && right === 0) throw new Error("Can't divide by 0");
+              left = op === '*' ? left * right : left / right;
+              isPercent = false;
+            } else if (isImplicitMultiplyNext()) {
+              left *= parseUnary().value;
+              isPercent = false;
+            } else {
+              break;
+            }
+          }
+          return { value: left, isPercent };
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const inner = parseUnary();
+            return {
+              value: op === '-' ? -inner.value : inner.value,
+              isPercent: inner.isPercent
+            };
+          }
+          return parsePower();
+        }
+
+        function parsePower() {
+          const baseObj = parsePrefixFunc();
+          if (peek() && peek().type === 'OP' && peek().value === '^') {
+            consume();
+            const exp = parseUnary().value;
+            return { value: Math.pow(baseObj.value, exp), isPercent: false };
+          }
+          return baseObj;
+        }
+
+        function parseSignedPrefix() {
+          if (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const inner = parseSignedPrefix();
+            return {
+              value: op === '-' ? -inner.value : inner.value,
+              isPercent: false
+            };
+          }
+          return parsePrefixFunc();
+        }
+
+        function parsePrefixFunc() {
+          const tok = peek();
+          if (tok && tok.type === 'OP' && tok.value === '√') {
+            consume();
+            const val = parseSignedPrefix().value;
+            if (val < 0) throw new Error('Invalid root');
+            return { value: Math.sqrt(val), isPercent: false };
+          }
+
+          if (tok && tok.type === 'FUNC') {
+            const fn = consume().value;
+            const arg = parseSignedPrefix().value;
+            const rad = settings.angleMode === 'DEG' ? (arg * Math.PI) / 180 : arg;
+
+            if (fn === 'sin') return { value: cleanTrig(Math.sin(rad)), isPercent: false };
+            if (fn === 'cos') return { value: cleanTrig(Math.cos(rad)), isPercent: false };
+            if (fn === 'tan') {
+              if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error('Undefined');
+              return { value: cleanTrig(Math.tan(rad)), isPercent: false };
+            }
+            if (fn === 'log') {
+              if (arg <= 0) throw new Error('Domain error');
+              return { value: Math.log10(arg), isPercent: false };
+            }
+            if (fn === 'ln') {
+              if (arg <= 0) throw new Error('Domain error');
+              return { value: Math.log(arg), isPercent: false };
+            }
+          }
+          return parsePostfix();
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          let isPercent = false;
+          while (peek() && peek().type === 'OP' && (peek().value === '%' || peek().value === '!')) {
+            const op = consume().value;
+            if (op === '%') {
+              val = val / 100;
+              isPercent = true;
+            } else if (op === '!') {
+              val = factorial(val);
+              isPercent = false;
+            }
+          }
+          return { value: val, isPercent };
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error('Incomplete');
+
+          if (tok.type === 'NUM' || tok.type === 'CONST') {
+            consume();
+            return tok.value;
+          }
+
+          if (tok.type === 'OP' && tok.value === '(') {
+            consume();
+            const val = parseExpression();
+            if (!peek() || peek().value !== ')') throw new Error('Missing )');
+            consume();
+            return val;
+          }
+
+          throw new Error('Syntax error');
+        }
+
+        const result = parseExpression();
+        if (pos < tokens.length) throw new Error('Unexpected token');
+        if (!Number.isFinite(result)) throw new Error('Overflow');
+        return result;
+      }
+
+      function toDisplayScientific(absVal, sign) {
+        const [rawMantissa, rawExp] = absVal.toExponential(6).split('e');
+        const mantissa = rawMantissa.replace(/\.?0+$/, '');
+        const expNum = parseInt(rawExp, 10);
+        const expStr = expNum < 0 ? `−${Math.abs(expNum)}` : `${expNum}`;
+        return `${sign}${mantissa}×10^${expStr}`;
+      }
+
+      function formatNumber(num) {
+        if (Object.is(num, -0) || num === 0) return '0';
+        const sign = num < 0 ? '−' : '';
+        const abs = Math.abs(num);
+        if (abs >= 1e12 || abs < 1e-6) {
+          return toDisplayScientific(abs, sign);
+        }
+        const cleaned = parseFloat(abs.toPrecision(12));
+        if (cleaned >= 1e12 || cleaned < 1e-6) {
+          return toDisplayScientific(cleaned, sign);
+        }
+        const str = cleaned.toString();
+        if (str.includes('e') || str.includes('E')) {
+          return toDisplayScientific(cleaned, sign);
+        }
+        return `${sign}${str}`;
+      }
+
+      function formatForClipboard(rawText) {
+        const normalized = (rawText || '0').replace(/−/g, '-');
+        const sciMatch = normalized.match(/^(-?\d+(?:\.\d+)?)×10\^(-?\d+)$/);
+        if (sciMatch) {
+          return `${sciMatch[1]}e${sciMatch[2]}`;
+        }
+        return normalized;
+      }
+
+      // =========================================
+      // EXPRESSIVE DISPLAY RENDERING
+      // =========================================
+      function renderDisplay({ animateLast = false, promote = false, clearPulse = false } = {}) {
+        const text = expression || '0';
+
+        const len = text.length;
+        if (len <= 9) displayEl.style.fontSize = '3.25rem';
+        else if (len <= 13) displayEl.style.fontSize = '2.5rem';
+        else if (len <= 18) displayEl.style.fontSize = '1.96rem';
+        else displayEl.style.fontSize = '1.56rem';
+
+        displayEl.textContent = '';
+        const chars = [...text];
+        chars.forEach((ch, idx) => {
+          const span = document.createElement('span');
+          span.textContent = ch;
+          if (OPERATORS.has(ch) || ch === '√' || ch === '%' || ch === '!') {
+            span.classList.add('char-op');
+          }
+          if (animateLast && idx === chars.length - 1) {
+            span.classList.add('char-pop');
+          }
+          displayEl.appendChild(span);
+        });
+
+        displayEl.classList.remove('result-pop', 'clear-pulse', 'error-shake');
+        if (promote) {
+          void displayEl.offsetWidth;
+          displayEl.classList.add('result-pop');
+        } else if (clearPulse) {
+          void displayEl.offsetWidth;
+          displayEl.classList.add('clear-pulse');
+        }
+
+        requestAnimationFrame(() => {
+          exprScrollEl.scrollLeft = exprScrollEl.scrollWidth;
+        });
+
+        updateLivePreview();
+      }
+
+      function updateLivePreview() {
+        if (!expression || justEvaluated) {
+          livePreviewEl.classList.remove('visible');
+          livePreviewEl.textContent = '';
+          return;
+        }
+
+        const hasOp = /[+−×÷^√%!πe()a-z]/i.test(expression);
+        if (!hasOp) {
+          livePreviewEl.classList.remove('visible');
+          return;
+        }
+
+        try {
+          const val = evaluateExpression(expression);
+          if (val !== null) {
+            const formatted = formatNumber(val);
+            if (formatted !== expression) {
+              livePreviewEl.textContent = `= ${formatted}`;
+              livePreviewEl.classList.add('visible');
+              return;
+            }
+          }
+        } catch {
+          // Wait until valid expression is completed
+        }
+        livePreviewEl.classList.remove('visible');
+      }
+
+      // =========================================
+      // INPUT HANDLERS WITH STRICT VALIDATION
+      // =========================================
+      function countOpenParens(expr) {
+        let open = 0;
+        for (const ch of expr) {
+          if (ch === '(') open++;
+          else if (ch === ')') open--;
+        }
+        return open;
+      }
+
+      function handleInsert(val) {
+        const isOp = OPERATORS.has(val) || val === '%' || val === '!';
+
+        if (justEvaluated) {
+          if (isOp) {
+            justEvaluated = false;
+          } else {
+            expression = '';
+            justEvaluated = false;
+            prevExprEl.classList.remove('visible');
+          }
+        }
+
+        const last = expression.slice(-1);
+
+        // Rule 8: Block ")" with no open "(", and block ")" after operator, "(" or "√"
+        if (val === ')') {
+          if (countOpenParens(expression) <= 0) return;
+          if (!last || OPERATORS.has(last) || last === '(' || last === '√') return;
+        }
+
+        // Rule 9: Block "%" and "!" on empty expression or after operator, "(" or "√"
+        if (val === '%' || val === '!') {
+          if (!expression || OPERATORS.has(last) || last === '(' || last === '√') return;
+        }
+
+        // Rule 10: Block operators (except "−") on empty expression or right after "(" or "√"
+        if (OPERATORS.has(val)) {
+          if (!expression && val !== '−') return;
+          if ((last === '(' || last === '√') && val !== '−') return;
+
+          if (OPERATORS.has(last)) {
+            const prev = expression.slice(-2, -1);
+            if (val === '−' && (last === '×' || last === '÷' || last === '^')) {
+              feedback('op');
+              expression += val;
+              renderDisplay({ animateLast: true });
+              return;
+            }
+            if (last === '−' && (!prev || prev === '(' || prev === '√')) {
+              return;
+            }
+            if (last === '−' && (prev === '×' || prev === '÷' || prev === '^')) {
+              if (val === '−') return;
+              feedback('op');
+              expression = expression.slice(0, -2) + val;
+              renderDisplay({ animateLast: true });
+              return;
+            }
+            feedback('op');
+            expression = expression.slice(0, -1) + val;
+            renderDisplay({ animateLast: true });
+            return;
+          }
+        }
+
+        // Decimal guard
+        if (val === '.') {
+          const segments = expression.split(/[+−×÷^√%!()a-zπ]/i);
+          const currentNum = segments[segments.length - 1];
+          if (currentNum.includes('.')) return;
+          if (!currentNum) val = '0.';
+        }
+
+        // Rule 11: Prevent leading zeros such as "5+03" or "007"
+        if (/^[0-9]$/.test(val)) {
+          const segments = expression.split(/[+−×÷^√%!()a-zπ]/i);
+          const currentNum = segments[segments.length - 1];
+          if (currentNum === '0') {
+            if (val === '0') return;
+            feedback('num');
+            expression = expression.slice(0, -1) + val;
+            renderDisplay({ animateLast: true });
+            return;
+          }
+        }
+
+        feedback(isOp ? 'op' : 'num');
+        expression += val;
+        renderDisplay({ animateLast: true });
+      }
+
+      function handleSmartParen() {
+        if (justEvaluated) {
+          expression = '';
+          justEvaluated = false;
+          prevExprEl.classList.remove('visible');
+        }
+        const open = countOpenParens(expression);
+        const last = expression.slice(-1);
+        const canClose = open > 0 && last && !OPERATORS.has(last) && last !== '(' && last !== '√';
+        handleInsert(canClose ? ')' : '(');
+      }
+
+      function handleBackspace() {
+        feedback('clear');
+        if (justEvaluated) {
+          justEvaluated = false;
+          prevExprEl.classList.remove('visible');
+        }
+        const fnMatch = expression.match(/(sin|cos|tan|log|ln)\($/);
+        if (fnMatch) {
+          expression = expression.slice(0, -fnMatch[0].length);
+        } else {
+          expression = expression.slice(0, -1);
+        }
+        renderDisplay();
+      }
+
+      function handleClear() {
+        feedback('clear');
+        expression = '';
+        justEvaluated = false;
+        prevExprEl.classList.remove('visible');
+        prevExprEl.textContent = '';
+        renderDisplay({ clearPulse: true });
+      }
+
+      function handleEquals() {
+        if (!expression) return;
+        try {
+          const result = evaluateExpression(expression);
+          if (result === null) return;
+          const formatted = formatNumber(result);
+          feedback('equals');
+
+          prevExprEl.textContent = `${expression} =`;
+          prevExprEl.classList.add('visible');
+
+          if (expression.length <= MAX_EXPR_LEN && formatted.length <= MAX_RES_LEN) {
+            history.unshift({ expr: expression, res: formatted });
+            if (history.length > MAX_HISTORY_ENTRIES) history.pop();
+            saveState();
+            renderHistory();
+          }
+
+          expression = formatted;
+          justEvaluated = true;
+          renderDisplay({ promote: true });
+        } catch (err) {
+          feedback('error');
+          livePreviewEl.textContent = err.message || 'Format error';
+          livePreviewEl.classList.add('visible');
+          displayEl.classList.remove('error-shake');
+          void displayEl.offsetWidth;
+          displayEl.classList.add('error-shake');
+        }
+      }
+
+      // Copy Display Value (click or Enter/Space)
+      function copyDisplayValue() {
+        const textToCopy = formatForClipboard(expression || '0');
+        const onCopied = () => {
+          feedback('ui');
+          showToast(`Copied ${textToCopy}`);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(onCopied).catch(() => {
+            fallbackCopy(textToCopy, onCopied);
+          });
+        } else {
+          fallbackCopy(textToCopy, onCopied);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onSuccess();
+        } catch {
+          // Ignore clipboard errors
+        }
+      }
+
+      displayScreen.addEventListener('click', copyDisplayValue);
+      displayScreen.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          copyDisplayValue();
+        }
+      });
+
+      // =========================================
+      // HISTORY DRAWER (SAFE DOM / NO innerHTML)
+      // =========================================
+      function renderHistory() {
+        historyListEl.textContent = '';
+        if (history.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'history-empty';
+          empty.textContent = 'No calculations yet';
+          historyListEl.appendChild(empty);
+          return;
+        }
+        history.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.className = 'history-item';
+          btn.setAttribute('aria-label', `${item.expr} equals ${item.res}`);
+
+          const exprSpan = document.createElement('span');
+          exprSpan.className = 'history-expr';
+          exprSpan.textContent = `${item.expr} =`;
+
+          const resSpan = document.createElement('span');
+          resSpan.className = 'history-res';
+          resSpan.textContent = item.res;
+
+          btn.appendChild(exprSpan);
+          btn.appendChild(resSpan);
+
+          btn.addEventListener('click', () => {
+            feedback('ui');
+            expression = item.res;
+            justEvaluated = true;
+            prevExprEl.textContent = `${item.expr} =`;
+            prevExprEl.classList.add('visible');
+            renderDisplay({ promote: true });
+            toggleHistory(false);
+          });
+          historyListEl.appendChild(btn);
+        });
+      }
+
+      function toggleHistory(forceState) {
+        const open = typeof forceState === 'boolean'
+          ? forceState
+          : !historyDrawer.classList.contains('open');
+        historyDrawer.classList.toggle('open', open);
+        historyDrawer.setAttribute('aria-hidden', String(!open));
+        historyBtn.classList.toggle('active', open);
+      }
+
+      historyBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleHistory();
+      });
+      document.getElementById('closeHistoryBtn').addEventListener('click', () => {
+        feedback('ui');
+        toggleHistory(false);
+      });
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        feedback('clear');
+        history.length = 0;
+        saveState();
+        renderHistory();
+      });
+
+      // =========================================
+      // SETTINGS SHEET & CONTROLS
+      // =========================================
+      function toggleSettings(forceState) {
+        const open = typeof forceState === 'boolean'
+          ? forceState
+          : !settingsSheet.classList.contains('open');
+        settingsSheet.classList.toggle('open', open);
+        sheetScrim.classList.toggle('open', open);
+        settingsSheet.setAttribute('aria-hidden', String(!open));
+        settingsBtn.classList.toggle('active', open);
+        settingsBtn.classList.toggle('spin-icon', open);
+      }
+
+      settingsBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleSettings();
+      });
+      closeSettingsBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleSettings(false);
+      });
+      sheetScrim.addEventListener('click', () => {
+        feedback('ui');
+        toggleSettings(false);
+      });
+
+      function syncSettingsUI() {
+        document.querySelectorAll('.color-option').forEach((opt) => {
+          const active = opt.dataset.themeVal === settings.theme;
+          opt.classList.toggle('active', active);
+          opt.setAttribute('aria-checked', String(active));
+        });
+
+        soundSwitch.setAttribute('aria-checked', String(settings.soundEnabled));
+        soundStyleWrap.classList.toggle('visible', settings.soundEnabled);
+        document.querySelectorAll('#soundStyleSegment .seg-btn').forEach((btn) => {
+          const active = btn.dataset.soundStyle === settings.soundStyle;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+
+        vibeSwitch.setAttribute('aria-checked', String(settings.vibeEnabled));
+        angleLabel.textContent = settings.angleMode;
+        angleChip.setAttribute(
+          'aria-label',
+          `Toggle angle unit, currently ${settings.angleMode === 'DEG' ? 'degrees' : 'radians'}`
+        );
+      }
+
+      document.querySelectorAll('.color-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          settings.theme = opt.dataset.themeVal;
+          applyTheme(settings.theme, settings.mode);
+          syncSettingsUI();
+          saveState();
+          feedback('ui');
+        });
+      });
+
+      modeBtn.addEventListener('click', () => {
+        settings.mode = settings.mode === 'dark' ? 'light' : 'dark';
+        applyTheme(settings.theme, settings.mode);
+        syncSettingsUI();
+        saveState();
+        feedback('ui');
+      });
+
+      angleChip.addEventListener('click', () => {
+        settings.angleMode = settings.angleMode === 'DEG' ? 'RAD' : 'DEG';
+        syncSettingsUI();
+        saveState();
+        updateLivePreview();
+        feedback('ui');
+        showToast(`Angle unit: ${settings.angleMode}`);
+      });
+
+      soundSwitch.addEventListener('click', () => {
+        settings.soundEnabled = !settings.soundEnabled;
+        syncSettingsUI();
+        saveState();
+        if (settings.soundEnabled) playKeyboardSound('equals');
+        triggerVibe('ui');
+      });
+
+      document.querySelectorAll('#soundStyleSegment .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          settings.soundStyle = btn.dataset.soundStyle;
+          syncSettingsUI();
+          saveState();
+          playKeyboardSound('equals');
+          triggerVibe('ui');
+        });
+      });
+
+      vibeSwitch.addEventListener('click', () => {
+        settings.vibeEnabled = !settings.vibeEnabled;
+        syncSettingsUI();
+        saveState();
+        playKeyboardSound('ui');
+        if (settings.vibeEnabled) triggerVibe('equals');
+      });
+
+      // =========================================
+      // ANDROID HARDWARE BACK BUTTON (@capacitor/app)
+      // =========================================
+      try {
+        const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (CapApp && typeof CapApp.addListener === 'function') {
+          CapApp.addListener('backButton', () => {
+            if (settingsSheet.classList.contains('open')) {
+              toggleSettings(false);
+            } else if (historyDrawer.classList.contains('open')) {
+              toggleHistory(false);
+            } else {
+              CapApp.exitApp();
+            }
+          });
+        }
+      } catch {
+        // Safe web fallback
+      }
+
+      // =========================================
+      // RIPPLE EFFECT & BUTTON BINDINGS
+      // =========================================
+      function createRipple(button, clientX, clientY) {
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.width = ripple.style.height = `${size}px`;
+
+        const x = clientX != null ? clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
+        const y = clientY != null ? clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+
+        button.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      }
+
+      document.querySelectorAll('.key, .sci-btn, .icon-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          createRipple(btn, e.clientX, e.clientY);
+        });
+      });
+
+      document.querySelectorAll('[data-insert]').forEach((btn) => {
+        btn.addEventListener('click', () => handleInsert(btn.dataset.insert));
+      });
+
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          if (action === 'clear') handleClear();
+          else if (action === 'backspace') handleBackspace();
+          else if (action === 'equals') handleEquals();
+          else if (action === 'paren') handleSmartParen();
+        });
+      });
+
+      sciToggle.addEventListener('click', () => {
+        const expanded = sciToggle.getAttribute('aria-expanded') === 'true';
+        sciToggle.setAttribute('aria-expanded', String(!expanded));
+        sciPanel.classList.toggle('open', !expanded);
+        feedback('ui');
+      });
+
+      // =========================================
+      // FULL KEYBOARD SUPPORT WITH MORPH ANIMATION
+      // =========================================
+      function flashButton(selector) {
+        const btn = document.querySelector(selector);
+        if (!btn) return;
+        btn.classList.add('is-pressed');
+        createRipple(btn);
+        setTimeout(() => btn.classList.remove('is-pressed'), 170);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        // Rule 12: Escape closes Settings first, then History drawer, then clears
+        if (e.key === 'Escape') {
+          if (settingsSheet.classList.contains('open')) {
+            e.preventDefault();
+            toggleSettings(false);
+            return;
+          }
+          if (historyDrawer.classList.contains('open')) {
+            e.preventDefault();
+            toggleHistory(false);
+            return;
+          }
+        }
+
+        if (settingsSheet.classList.contains('open')) return;
+
+        const k = e.key;
+        if (/^[0-9.]$/.test(k)) {
+          e.preventDefault();
+          flashButton(`[data-key="${k}"]`);
+          handleInsert(k);
+        } else if (['+', '-', '*', '/', '^', '%', '!'].includes(k)) {
+          e.preventDefault();
+          flashButton(`[data-key="${k}"]`);
+          const map = { '-': '−', '*': '×', '/': '÷' };
+          handleInsert(map[k] || k);
+        } else if (k === '(' || k === ')') {
+          e.preventDefault();
+          flashButton('[data-key="("]');
+          handleInsert(k);
+        } else if (k === 'Enter' || k === '=') {
+          e.preventDefault();
+          flashButton('[data-key="Enter"]');
+          handleEquals();
+        } else if (k === 'Backspace') {
+          e.preventDefault();
+          flashButton('[data-key="Backspace"]');
+          handleBackspace();
+        } else if (k === 'Escape' || k.toLowerCase() === 'c') {
+          e.preventDefault();
+          flashButton('[data-key="Escape"]');
+          handleClear();
+        } else if (k.toLowerCase() === 'p') {
+          e.preventDefault();
+          flashButton('[data-key="p"]');
+          handleInsert('π');
+        } else if (k.toLowerCase() === 'r') {
+          e.preventDefault();
+          flashButton('[data-key="r"]');
+          handleInsert('√(');
+        } else if (k.toLowerCase() === 'e') {
+          e.preventDefault();
+          flashButton('[data-key="e"]');
+          handleInsert('e');
+        }
+      });
+
+      // =========================================
+      // INITIALIZE APP
+      // =========================================
+      applyTheme(settings.theme, settings.mode);
+      syncSettingsUI();
+      renderHistory();
+      renderDisplay();
+    })();
+  </script>
+</body>
+</html>

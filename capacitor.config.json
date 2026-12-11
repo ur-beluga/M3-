@@ -1,0 +1,9 @@
+{
+  "appId": "com.expressive.calculator",
+  "appName": "Expressive Calc",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f3edf9",
+    "allowMixedContent": false
+  }
+}
