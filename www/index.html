@@ -1558,9 +1558,9 @@
           </div>
         </div>
 
-        <!-- Gboard Sound & Haptics Card -->
+        <!-- Gboard Sound Card -->
         <div class="setting-card">
-          <span class="setting-section-label">Sound & Haptics</span>
+          <span class="setting-section-label">Sound</span>
 
           <div class="setting-row">
             <div class="setting-info">
@@ -1576,27 +1576,6 @@
               </div>
             </div>
             <button class="m3-switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="Toggle Gboard key sound">
-              <span class="thumb">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </span>
-            </button>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="6" y="4" width="12" height="16" rx="2"/>
-                  <path d="M2 8v8"/>
-                  <path d="M22 8v8"/>
-                </svg>
-              </div>
-              <div class="setting-text">
-                <span class="setting-name">Vibration</span>
-                <span class="setting-desc">Android haptic pulse on tap</span>
-              </div>
-            </div>
-            <button class="m3-switch" id="vibeSwitch" role="switch" aria-checked="true" aria-label="Toggle vibration">
               <span class="thumb">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
@@ -1640,7 +1619,6 @@
         theme: 'purple',
         mode: 'light',
         soundEnabled: true,
-        vibeEnabled: true,
         angleMode: 'DEG'
       };
 
@@ -1650,7 +1628,6 @@
         if (typeof raw.theme === 'string' && VALID_THEMES.has(raw.theme)) clean.theme = raw.theme;
         if (typeof raw.mode === 'string' && VALID_MODES.has(raw.mode)) clean.mode = raw.mode;
         if (typeof raw.soundEnabled === 'boolean') clean.soundEnabled = raw.soundEnabled;
-        if (typeof raw.vibeEnabled === 'boolean') clean.vibeEnabled = raw.vibeEnabled;
         if (typeof raw.angleMode === 'string' && VALID_ANGLES.has(raw.angleMode)) clean.angleMode = raw.angleMode;
         return clean;
       }
@@ -1725,7 +1702,6 @@
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
 
       const soundSwitch = document.getElementById('soundSwitch');
-      const vibeSwitch = document.getElementById('vibeSwitch');
 
       const keypadEl = document.getElementById('keypad');
       const allKeys = Array.from(keypadEl.querySelectorAll('.key'));
@@ -1875,49 +1851,8 @@
         }
       }
 
-      // =========================================
-      // RELIABLE ANDROID VIBRATION / HAPTICS
-      // (Uses Haptics.vibrate directly so it works even if OS Touch Feedback is off)
-      // =========================================
-      function triggerVibe(kind = 'num') {
-        if (!settings.vibeEnabled) return;
-
-        const duration =
-          kind === 'equals' ? 24 :
-          kind === 'error'  ? 40 :
-          kind === 'clear'  ? 18 :
-          kind === 'op'     ? 15 :
-          12;
-
-        // 1. Native Android Vibrator via @capacitor/haptics vibrate()
-        try {
-          const Haptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-          if (Haptics && typeof Haptics.vibrate === 'function') {
-            Haptics.vibrate({ duration }).catch(() => {
-              if (typeof Haptics.impact === 'function') {
-                Haptics.impact({ style: kind === 'equals' ? 'MEDIUM' : 'LIGHT' }).catch(() => {});
-              }
-            });
-            return;
-          }
-        } catch {
-          // Fall through to Web Vibration API
-        }
-
-        // 2. Web Vibration API (Chrome / PWA fallback)
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          try {
-            if (kind === 'error') navigator.vibrate([26, 36, 26]);
-            else navigator.vibrate(duration);
-          } catch {
-            // Ignore if browser blocks vibration
-          }
-        }
-      }
-
       function feedback(kind = 'num') {
         playGboardSound(kind);
-        triggerVibe(kind);
       }
 
       // =========================================
@@ -2641,7 +2576,6 @@
         });
 
         soundSwitch.setAttribute('aria-checked', String(settings.soundEnabled));
-        vibeSwitch.setAttribute('aria-checked', String(settings.vibeEnabled));
         angleLabel.textContent = settings.angleMode;
         angleChip.setAttribute(
           'aria-label',
@@ -2682,15 +2616,6 @@
         syncSettingsUI();
         saveState();
         if (settings.soundEnabled) playGboardSound('equals');
-        triggerVibe('ui');
-      });
-
-      vibeSwitch.addEventListener('click', () => {
-        settings.vibeEnabled = !settings.vibeEnabled;
-        syncSettingsUI();
-        saveState();
-        playGboardSound('ui');
-        if (settings.vibeEnabled) triggerVibe('equals');
       });
 
       // =========================================
