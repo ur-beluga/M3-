@@ -7,6 +7,11 @@
     "allowMixedContent": false
   },
   "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "hidden": false
+    },
     "SplashScreen": {
       "launchShowDuration": 0,
       "launchAutoHide": true,

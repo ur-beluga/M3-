@@ -320,25 +320,22 @@
     }
 
     html, body {
+      width: 100%;
       height: 100%;
       overscroll-behavior: none;
+      overflow: hidden;
     }
 
     body {
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      width: 100%;
+      height: 100%;
       font-family: var(--font-ui);
       font-weight: 700;
       font-optical-sizing: auto;
-      background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(circle at 12% 10%, var(--bg-glow-1) 0%, transparent 48%),
-        radial-gradient(circle at 88% 92%, var(--bg-glow-2) 0%, transparent 52%);
+      background-color: var(--surface);
       color: var(--on-surface);
-      overflow: hidden;
-      position: relative;
+      position: fixed;
+      inset: 0;
     }
 
     button {
@@ -364,15 +361,19 @@
        CALCULATOR SHELL (NO BACKDROP-FILTER LAG)
        ========================================= */
     .calculator {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: 1;
       width: 100%;
-      max-width: 416px;
+      height: 100%;
       background: var(--surface);
-      border-radius: var(--radius-shell);
-      padding: 16px;
-      box-shadow: var(--shadow-shell);
-      border: 1px solid var(--outline);
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      padding-top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 12px);
+      padding-right: calc(var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) + 14px);
+      padding-bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+      padding-left: calc(var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) + 14px);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -383,7 +384,7 @@
        ========================================= */
     .toast {
       position: absolute;
-      top: max(18px, calc(env(safe-area-inset-top) + 10px));
+      top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 18px);
       left: 50%;
       transform: translate3d(-50%, -22px, 0) scale(0.86);
       background: var(--on-surface);
@@ -418,8 +419,8 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      flex: 1;
-      min-height: 205px;
+      flex: 1 1 0;
+      min-height: 170px;
       overflow: hidden;
     }
 
@@ -674,6 +675,10 @@
       pointer-events: auto;
     }
 
+    .history-drawer.instant-close {
+      transition: none !important;
+    }
+
     .history-header {
       display: flex;
       align-items: center;
@@ -867,10 +872,10 @@
 
     .key {
       position: relative;
-      height: 72px;
+      height: clamp(62px, 17.4vw, 76px);
       border: none;
       font-family: var(--font-display);
-      font-size: 1.82rem;
+      font-size: clamp(1.62rem, 5.8vw, 1.9rem);
       font-weight: 700;
       cursor: pointer;
       display: grid;
@@ -1072,7 +1077,7 @@
       max-height: 88%;
       background: var(--surface-sheet);
       border-radius: 34px 34px 0 0;
-      padding: 12px 20px max(22px, calc(env(safe-area-inset-bottom) + 16px));
+      padding: 12px 20px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 20px);
       display: flex;
       flex-direction: column;
       box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.22);
@@ -1319,35 +1324,39 @@
     }
 
     /* =========================================
-       NATIVE FULL-SCREEN MOBILE PHONE LAYOUT
+       DESKTOP CARD LAYOUT (PHONES STAY FULL-SCREEN BY DEFAULT)
        ========================================= */
-    @media (max-width: 520px) {
+    @media (min-width: 640px) and (hover: hover) and (pointer: fine) {
       body {
-        padding: 0;
-        display: block;
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(circle at 12% 10%, var(--bg-glow-1) 0%, transparent 48%),
+          radial-gradient(circle at 88% 92%, var(--bg-glow-2) 0%, transparent 52%);
       }
 
       .calculator {
-        max-width: 100%;
+        position: relative;
+        inset: auto;
         width: 100%;
-        height: 100dvh;
-        border-radius: 0;
-        border: none;
-        box-shadow: none;
-        padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+        max-width: 416px;
+        height: auto;
+        border-radius: var(--radius-shell);
+        padding: 16px;
+        box-shadow: var(--shadow-shell);
+        border: 1px solid var(--outline);
       }
 
       .display-card {
-        border-radius: 30px;
+        min-height: 205px;
       }
 
       .key {
-        height: clamp(62px, 8.8dvh, 78px);
-        font-size: clamp(1.6rem, 6vw, 1.9rem);
-      }
-
-      .expression-display {
-        font-size: 3.1rem;
+        height: 72px;
+        font-size: 1.82rem;
       }
     }
 
@@ -1421,7 +1430,7 @@
       >
         <div class="prev-expression" id="prevExpression"></div>
         <div class="expression-scroll" id="exprScroll">
-          <div class="expression-display" id="expressionDisplay"></div>
+          <div class="expression-display" id="expressionDisplay"><span class="disp-char">0</span></div>
         </div>
         <div class="live-preview" id="livePreview"></div>
       </div>
@@ -1672,7 +1681,7 @@
 
       let expression = '';
       let justEvaluated = false;
-      let renderedText = '';
+      let renderedText = '0';
 
       // DOM References
       const root = document.documentElement;
@@ -1724,10 +1733,9 @@
         if (metaThemeColor) metaThemeColor.setAttribute('content', barColor);
 
         try {
-          const StatusBar = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
-          if (StatusBar) {
-            StatusBar.setBackgroundColor({ color: barColor }).catch(() => {});
-            StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(() => {});
+          const SystemBars = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars;
+          if (SystemBars && typeof SystemBars.setStyle === 'function') {
+            SystemBars.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(() => {});
           }
         } catch {
           // Safe web fallback
@@ -2517,13 +2525,20 @@
         });
       }
 
-      function toggleHistory(forceState) {
+      function toggleHistory(forceState, instant = false) {
         const open = typeof forceState === 'boolean'
           ? forceState
           : !historyDrawer.classList.contains('open');
+        if (instant && !open) {
+          historyDrawer.classList.add('instant-close');
+        }
         historyDrawer.classList.toggle('open', open);
         historyDrawer.setAttribute('aria-hidden', String(!open));
         historyBtn.classList.toggle('active', open);
+        if (instant && !open) {
+          void historyDrawer.offsetHeight;
+          requestAnimationFrame(() => historyDrawer.classList.remove('instant-close'));
+        }
       }
 
       historyBtn.addEventListener('click', () => {
@@ -2539,6 +2554,7 @@
         history.length = 0;
         saveState();
         renderHistory();
+        toggleHistory(false, true);
       });
 
       // =========================================
