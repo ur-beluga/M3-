@@ -600,7 +600,7 @@
       40%, 80% { transform: translate3d(8px, 0, 0); }
     }
 
-    /* GPU-Only Kinetic Display Digit Entry (zero blur filter overhead) */
+    /* GPU-Only Kinetic Display Digit & Comma Entry */
     .disp-char {
       display: inline-block;
       transform-origin: center 75%;
@@ -611,18 +611,38 @@
       padding: 0 2px;
     }
 
+    .disp-char.char-comma {
+      opacity: 0.72;
+      transform-origin: center 80%;
+    }
+
+    .disp-char.char-comma-enter {
+      animation: commaSettleIn 0.22s var(--spring-smooth) 0.06s both;
+    }
+
     .disp-char.char-enter {
-      animation: charLiquidIn 0.38s var(--spring-expressive) both;
+      animation: charLiquidIn 0.32s var(--spring-snappy) both;
     }
 
     @keyframes charLiquidIn {
       0% {
         opacity: 0;
-        transform: translate3d(6px, 18px, 0) scale(0.52, 0.68);
+        transform: translate3d(5px, 14px, 0) scale(0.62, 0.76);
       }
       100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1, 1);
+      }
+    }
+
+    @keyframes commaSettleIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 5px, 0) scale(0.65);
+      }
+      100% {
+        opacity: 0.72;
+        transform: translate3d(0, 0, 0) scale(1);
       }
     }
 
@@ -1895,7 +1915,7 @@
         let i = 0;
         while (i < expr.length) {
           const ch = expr[i];
-          if (ch === ' ') { i++; continue; }
+          if (ch === ' ' || ch === ',') { i++; continue; }
 
           if (/[0-9.]/.test(ch)) {
             let numStr = '';
@@ -2139,8 +2159,19 @@
         return `${sign}${str}`;
       }
 
+      function formatWithCommas(str) {
+        if (!str) return '';
+        return str.replace(/\d*\.\d*|\d+/g, (match) => {
+          const dotIdx = match.indexOf('.');
+          const intPart = dotIdx === -1 ? match : match.slice(0, dotIdx);
+          const decPart = dotIdx === -1 ? '' : match.slice(dotIdx);
+          const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          return formattedInt + decPart;
+        });
+      }
+
       function formatForClipboard(rawText) {
-        const normalized = (rawText || '0').replace(/−/g, '-');
+        const normalized = (rawText || '0').replace(/,/g, '').replace(/−/g, '-');
         const sciMatch = normalized.match(/^(-?\d+(?:\.\d+)?)×10\^(-?\d+)$/);
         if (sciMatch) {
           return `${sciMatch[1]}e${sciMatch[2]}`;
@@ -2149,26 +2180,43 @@
       }
 
       // =========================================
-      // KINETIC FLIP DISPLAY RENDERING
+      // KINETIC FLIP DISPLAY RENDERING (SMOOTH COMMA TRACKING)
       // =========================================
-      function createCharSpan(ch, animate = false) {
+      function createCharSpan(ch, { enter = false, commaEnter = false, commaKey = null } = {}) {
         const span = document.createElement('span');
         span.className = 'disp-char';
         span.textContent = ch;
-        if (OPERATORS.has(ch) || ch === '√' || ch === '%' || ch === '!') {
+        if (ch === ',') {
+          span.classList.add('char-comma');
+          if (commaKey !== null) span.dataset.commaBefore = String(commaKey);
+          if (commaEnter) span.classList.add('char-comma-enter');
+        } else if (OPERATORS.has(ch) || ch === '√' || ch === '%' || ch === '!') {
           span.classList.add('char-op');
         }
-        if (animate) {
+        if (enter && ch !== ',') {
           span.classList.add('char-enter');
         }
         return span;
       }
 
-      function renderDisplay({ animateLast = false, promote = false, clearPulse = false } = {}) {
-        const text = expression || '0';
-        const prevText = renderedText;
+      function glideElement(el, dx, duration) {
+        if (Math.abs(dx) > 0.5 && Math.abs(dx) < 120) {
+          el.animate(
+            [
+              { transform: `translate3d(${dx}px, 0, 0)` },
+              { transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' }
+          );
+        }
+      }
 
-        const len = text.length;
+      function renderDisplay({ animateLast = false, promote = false, clearPulse = false } = {}) {
+        const rawText = expression || '0';
+        const displayText = formatWithCommas(rawText);
+        const prevRaw = renderedText;
+
+        const len = displayText.length;
         if (len <= 9) displayEl.style.fontSize = '3.25rem';
         else if (len <= 13) displayEl.style.fontSize = '2.5rem';
         else if (len <= 18) displayEl.style.fontSize = '1.96rem';
@@ -2178,67 +2226,120 @@
           animateLast &&
           !promote &&
           !clearPulse &&
-          prevText.length > 0 &&
-          text.length > prevText.length &&
-          text.startsWith(prevText);
+          prevRaw.length > 0 &&
+          rawText.length > prevRaw.length &&
+          rawText.startsWith(prevRaw);
 
         const isPureTrim =
           !animateLast &&
           !promote &&
           !clearPulse &&
-          prevText.length > text.length &&
-          prevText.startsWith(text);
+          prevRaw.length > rawText.length &&
+          prevRaw.startsWith(rawText);
 
-        if (isPureAppend) {
-          const existingSpans = Array.from(displayEl.children);
-          const firstLefts = existingSpans.map((el) => el.getBoundingClientRect().left);
+        const prevChildren = Array.from(displayEl.children);
+        const existingRealSpans = [];
+        const prevCommaLefts = new Map();
 
-          const added = [...text.slice(prevText.length)];
-          added.forEach((ch) => displayEl.appendChild(createCharSpan(ch, true)));
+        prevChildren.forEach((el) => {
+          if (el.classList.contains('char-comma')) {
+            if (el.dataset.commaBefore !== undefined) {
+              prevCommaLefts.set(el.dataset.commaBefore, el.getBoundingClientRect().left);
+            }
+          } else {
+            existingRealSpans.push(el);
+          }
+        });
 
-          existingSpans.forEach((el, idx) => {
-            const dx = firstLefts[idx] - el.getBoundingClientRect().left;
-            if (Math.abs(dx) > 0.5 && Math.abs(dx) < 120) {
-              el.animate(
-                [
-                  { transform: `translate3d(${dx}px, 0, 0)` },
-                  { transform: 'translate3d(0, 0, 0)' }
-                ],
-                { duration: 240, easing: 'cubic-bezier(0.22, 1.15, 0.36, 1)' }
-              );
+        if (isPureAppend && existingRealSpans.length === prevRaw.length) {
+          const firstLefts = existingRealSpans.map((el) => el.getBoundingClientRect().left);
+
+          displayEl.textContent = '';
+          const newRealSpans = [];
+          const lockedCommas = [];
+          let realIdx = 0;
+
+          [...displayText].forEach((ch) => {
+            if (ch === ',') {
+              const key = String(realIdx);
+              const existedHere = prevCommaLefts.has(key);
+              const span = createCharSpan(ch, {
+                commaKey: realIdx,
+                commaEnter: !existedHere
+              });
+              displayEl.appendChild(span);
+              if (existedHere) {
+                lockedCommas.push({ el: span, oldLeft: prevCommaLefts.get(key) });
+              }
+            } else {
+              const span = createCharSpan(ch, { enter: realIdx >= prevRaw.length });
+              displayEl.appendChild(span);
+              newRealSpans.push(span);
+              realIdx++;
             }
           });
-        } else if (isPureTrim && displayEl.children.length === prevText.length) {
-          const keepCount = text.length;
-          const surviving = Array.from(displayEl.children).slice(0, keepCount);
-          const firstLefts = surviving.map((el) => el.getBoundingClientRect().left);
 
-          while (displayEl.children.length > keepCount) {
-            displayEl.lastElementChild.remove();
+          for (let idx = 0; idx < firstLefts.length && idx < newRealSpans.length; idx++) {
+            const el = newRealSpans[idx];
+            glideElement(el, firstLefts[idx] - el.getBoundingClientRect().left, 210);
           }
+          lockedCommas.forEach(({ el, oldLeft }) => {
+            glideElement(el, oldLeft - el.getBoundingClientRect().left, 210);
+          });
+        } else if (isPureTrim && existingRealSpans.length === prevRaw.length) {
+          const keepCount = rawText.length;
+          const firstLefts = existingRealSpans
+            .slice(0, keepCount)
+            .map((el) => el.getBoundingClientRect().left);
 
-          surviving.forEach((el, idx) => {
-            const dx = firstLefts[idx] - el.getBoundingClientRect().left;
-            if (Math.abs(dx) > 0.5 && Math.abs(dx) < 120) {
-              el.animate(
-                [
-                  { transform: `translate3d(${dx}px, 0, 0)` },
-                  { transform: 'translate3d(0, 0, 0)' }
-                ],
-                { duration: 210, easing: 'cubic-bezier(0.22, 1.12, 0.36, 1)' }
-              );
+          displayEl.textContent = '';
+          const newRealSpans = [];
+          const lockedCommas = [];
+          let realIdx = 0;
+
+          [...displayText].forEach((ch) => {
+            if (ch === ',') {
+              const key = String(realIdx);
+              const existedHere = prevCommaLefts.has(key);
+              const span = createCharSpan(ch, {
+                commaKey: realIdx,
+                commaEnter: !existedHere
+              });
+              displayEl.appendChild(span);
+              if (existedHere) {
+                lockedCommas.push({ el: span, oldLeft: prevCommaLefts.get(key) });
+              }
+            } else {
+              const span = createCharSpan(ch);
+              displayEl.appendChild(span);
+              newRealSpans.push(span);
+              realIdx++;
             }
+          });
+
+          for (let idx = 0; idx < firstLefts.length && idx < newRealSpans.length; idx++) {
+            const el = newRealSpans[idx];
+            glideElement(el, firstLefts[idx] - el.getBoundingClientRect().left, 190);
+          }
+          lockedCommas.forEach(({ el, oldLeft }) => {
+            glideElement(el, oldLeft - el.getBoundingClientRect().left, 190);
           });
         } else {
           displayEl.textContent = '';
-          const chars = [...text];
+          const chars = [...displayText];
+          let realIdx = 0;
           chars.forEach((ch, idx) => {
-            const shouldPop = animateLast && idx === chars.length - 1;
-            displayEl.appendChild(createCharSpan(ch, shouldPop));
+            if (ch === ',') {
+              displayEl.appendChild(createCharSpan(ch, { commaKey: realIdx }));
+            } else {
+              const shouldPop = animateLast && idx === chars.length - 1;
+              displayEl.appendChild(createCharSpan(ch, { enter: shouldPop }));
+              realIdx++;
+            }
           });
         }
 
-        renderedText = text;
+        renderedText = rawText;
 
         displayEl.classList.remove('result-pop', 'clear-pulse', 'error-shake');
         if (promote) {
@@ -2274,7 +2375,7 @@
           if (val !== null) {
             const formatted = formatNumber(val);
             if (formatted !== expression) {
-              livePreviewEl.textContent = `= ${formatted}`;
+              livePreviewEl.textContent = `= ${formatWithCommas(formatted)}`;
               livePreviewEl.classList.add('visible');
               return;
             }
@@ -2418,7 +2519,7 @@
           const formatted = formatNumber(result);
           feedback('equals');
 
-          prevExprEl.textContent = `${expression} =`;
+          prevExprEl.textContent = `${formatWithCommas(expression)} =`;
           prevExprEl.classList.add('visible');
 
           if (expression.length <= MAX_EXPR_LEN && formatted.length <= MAX_RES_LEN) {
@@ -2497,26 +2598,29 @@
           return;
         }
         history.forEach((item) => {
+          const dispExpr = formatWithCommas(item.expr);
+          const dispRes = formatWithCommas(item.res);
+
           const btn = document.createElement('button');
           btn.className = 'history-item';
-          btn.setAttribute('aria-label', `${item.expr} equals ${item.res}`);
+          btn.setAttribute('aria-label', `${dispExpr} equals ${dispRes}`);
 
           const exprSpan = document.createElement('span');
           exprSpan.className = 'history-expr';
-          exprSpan.textContent = `${item.expr} =`;
+          exprSpan.textContent = `${dispExpr} =`;
 
           const resSpan = document.createElement('span');
           resSpan.className = 'history-res';
-          resSpan.textContent = item.res;
+          resSpan.textContent = dispRes;
 
           btn.appendChild(exprSpan);
           btn.appendChild(resSpan);
 
           btn.addEventListener('click', () => {
             feedback('ui');
-            expression = item.res;
+            expression = item.res.replace(/,/g, '');
             justEvaluated = true;
-            prevExprEl.textContent = `${item.expr} =`;
+            prevExprEl.textContent = `${dispExpr} =`;
             prevExprEl.classList.add('visible');
             renderDisplay({ promote: true });
             toggleHistory(false);
