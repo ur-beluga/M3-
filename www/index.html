@@ -36,7 +36,8 @@
         }
       } catch (e) {}
       try {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var isNative = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform();
+        if (isNative || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
           document.documentElement.setAttribute('data-intro', 'off');
         }
       } catch (e) {}
@@ -45,7 +46,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="fonts/fonts.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="fonts/fonts.css" /></noscript>
   <style>
     /* =========================================
        MATERIAL 3 EXPRESSIVE MOTION & TYPOGRAPHY
@@ -2699,7 +2701,7 @@
 <body>
   <main class="calculator" role="application" aria-label="Material 3 Expressive Calculator">
     <!-- Material 3 Expressive Opening Intro Overlay -->
-    <div class="intro-splash" id="introSplash" role="presentation" aria-hidden="true">
+    <div class="intro-splash is-playing" id="introSplash" role="presentation" aria-hidden="true">
       <div class="intro-stage">
         <div class="intro-halo" aria-hidden="true"></div>
         <svg class="intro-svg" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -3082,7 +3084,7 @@
                 <span class="setting-desc" id="ghReleaseStatus">Official APK builds &amp; changelog</span>
               </div>
             </div>
-            <span class="version-badge" id="ghVersionBadge">v1.8.3</span>
+            <span class="version-badge" id="ghVersionBadge">v1.8.4</span>
           </div>
 
           <div class="release-actions">
@@ -5206,11 +5208,34 @@
         }, 350);
       }
 
+      function isNativeAndroidApp() {
+        try {
+          return Boolean(
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === 'function' &&
+            window.Capacitor.isNativePlatform()
+          );
+        } catch {
+          return false;
+        }
+      }
+
+      function syncNativeIntroPref(enabled) {
+        try {
+          const IntroPrefs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.IntroPrefs;
+          if (IntroPrefs && typeof IntroPrefs.setEnabled === 'function') {
+            IntroPrefs.setEnabled({ enabled: Boolean(enabled) }).catch(() => {});
+          }
+        } catch {}
+      }
+
       function playIntroAnimation(forceReplay = false) {
         if (!introSplash) return;
         const prefersReduced =
           window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!forceReplay && (!settings.introEnabled || prefersReduced)) {
+
+        // Inside native Android APK, the OS AnimatedVectorDrawable already played the 0ms opening intro
+        if (!forceReplay && (isNativeAndroidApp() || !settings.introEnabled || prefersReduced)) {
           root.setAttribute('data-intro', 'off');
           finishIntro(true);
           return;
@@ -5220,10 +5245,15 @@
         clearTimeout(introDoneTimer);
         root.removeAttribute('data-intro');
         if (metaThemeColor) metaThemeColor.setAttribute('content', '#1e2224');
-        introSplash.classList.remove('is-done', 'is-leaving', 'is-playing');
-        // Force clean reflow so CSS keyframes restart from frame 0 on Replay
-        void introSplash.offsetWidth;
-        introSplash.classList.add('is-playing');
+
+        // On first browser/PWA load, keep the frame-1 CSS animation running smoothly without restarting
+        if (forceReplay || !introSplash.classList.contains('is-playing')) {
+          introSplash.classList.remove('is-done', 'is-leaving', 'is-playing');
+          void introSplash.offsetWidth;
+          introSplash.classList.add('is-playing');
+        } else {
+          introSplash.classList.remove('is-done', 'is-leaving');
+        }
 
         introLeaveTimer = setTimeout(() => {
           finishIntro(false);
@@ -5239,7 +5269,8 @@
       introSwitch.addEventListener('click', () => {
         settings.introEnabled = !settings.introEnabled;
         if (!settings.introEnabled) root.setAttribute('data-intro', 'off');
-        else root.removeAttribute('data-intro');
+        else if (!isNativeAndroidApp()) root.removeAttribute('data-intro');
+        syncNativeIntroPref(settings.introEnabled);
         syncSettingsUI();
         saveState();
         feedback('ui');
@@ -5254,7 +5285,7 @@
       // =========================================
       // GITHUB APP RELEASE & UPDATE CHECKER
       // =========================================
-      const APP_VERSION = 'v1.8.3';
+      const APP_VERSION = 'v1.8.4';
       const GITHUB_REPO = 'ur-beluga/M3-';
       const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
       const GITHUB_API_LATEST = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
@@ -5666,6 +5697,7 @@
       renderDisplay();
       updateFxStatusUI();
       renderCurrency();
+      syncNativeIntroPref(settings.introEnabled);
       playIntroAnimation(false);
     })();
   </script>

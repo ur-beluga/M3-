@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release version tag (e.g. v1.8.3). Leave empty to only build artifact.'
+        description: 'Release version tag (e.g. v1.8.4). Leave empty to only build artifact.'
         type: string
         required: false
-        default: 'v1.8.3'
+        default: 'v1.8.4'
 
 permissions:
   contents: write
@@ -108,75 +108,9 @@ jobs:
             echo "::warning::Icon generation failed; using default Capacitor Android assets."
           fi
 
-      - name: Remove intro app logo splash screen for instant launch
+      - name: Configure instant native Android animated intro splash
         run: |
-          mkdir -p android/app/src/main/res/values \
-                   android/app/src/main/res/values-night \
-                   android/app/src/main/res/values-v31 \
-                   android/app/src/main/res/drawable
-
-          find android/app/src/main/res -type f -name 'splash.*' -delete
-
-          cat << 'EOF' > android/app/src/main/res/drawable/ic_splash_transparent.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <size android:width="1dp" android:height="1dp" />
-              <solid android:color="@android:color/transparent" />
-          </shape>
-          EOF
-
-          cat << 'EOF' > android/app/src/main/res/values/launch_colors.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="launch_bg">#1e2224</color>
-          </resources>
-          EOF
-
-          cat << 'EOF' > android/app/src/main/res/values-night/launch_colors.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="launch_bg">#1e2224</color>
-          </resources>
-          EOF
-
-          cat << 'EOF' > android/app/src/main/res/values-v31/styles.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
-                  <item name="windowActionBar">false</item>
-                  <item name="windowNoTitle">true</item>
-                  <item name="android:windowBackground">@color/launch_bg</item>
-                  <item name="android:windowSplashScreenBackground">@color/launch_bg</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_transparent</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
-                  <item name="android:windowSplashScreenAnimationDuration">0</item>
-              </style>
-              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
-                  <item name="android:windowBackground">@color/launch_bg</item>
-                  <item name="android:windowSplashScreenBackground">@color/launch_bg</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_transparent</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
-                  <item name="android:windowSplashScreenAnimationDuration">0</item>
-              </style>
-          </resources>
-          EOF
-
-          python3 - << 'PYEOF'
-          from pathlib import Path
-          import re
-          p = Path("android/app/src/main/res/values/styles.xml")
-          if p.exists():
-              txt = p.read_text(encoding="utf-8")
-              txt = re.sub(
-                  r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
-                  '''<style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
-                  <item name="android:windowBackground">@color/launch_bg</item>
-              </style>''',
-                  txt,
-                  flags=re.S
-              )
-              p.write_text(txt, encoding="utf-8")
-          PYEOF
+          python3 scripts/setup_native_intro.py
 
       - name: Sync Web App & Native Plugins
         run: npx cap sync android
@@ -323,7 +257,7 @@ jobs:
 
           NOTES="## Expressive Calculator ${TAG}
 
-          - **Animated Opening Intro & Custom App Icon:** Material 3 Expressive spring-choreographed intro animation matching the new calculator icon (with Settings toggle, Replay button, and tap-to-skip)
+          - **Animated Opening Intro & Custom App Icon:** Zero-delay native Android `AnimatedVectorDrawable` opening intro running from frame 0 while WebView loads in parallel (eliminates cold-start black screen delay), with Settings toggle and Replay button
           - **Live Exchange Rate Converter:** Emoji-free two-way currency converter covering 22 currencies (USD, BDT, EUR, GBP, INR, SAR, AED, and more) with live rate fetching, offline caching, soft tonal active-card elevation, and direct custom number typing
           - **Swipe-Left History Delete:** Swipe any individual calculation card left in History to delete it with smooth row collapse and Gboard sound feedback, alongside instant full-history clear
           - **In-App GitHub Releases Section:** Check for updates and jump straight to the latest APK release directly from Settings

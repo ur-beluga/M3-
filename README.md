@@ -1,4 +1,4 @@
-# Expressive Calculator — Android App & PWA (v1.8.3)
+# Expressive Calculator — Android App & PWA (v1.8.4)
 
 Material 3 Expressive calculator packaged as a **Capacitor 8 Android app** and an **offline-first PWA**.
 
