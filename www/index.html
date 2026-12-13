@@ -814,7 +814,7 @@
       min-height: 60px;
       flex: 1;
       max-height: 86px;
-      cursor: text;
+      cursor: pointer;
       box-shadow:
         0 2px 8px -3px rgba(0, 0, 0, 0.08),
         0 1px 2px rgba(0, 0, 0, 0.04);
@@ -861,14 +861,8 @@
       opacity: 0.72;
     }
 
-    .fx-card.is-active .fx-input {
+    .fx-card.is-active .fx-value {
       color: var(--on-primary-container);
-      caret-color: var(--primary);
-    }
-
-    .fx-card.is-active .fx-input::placeholder {
-      color: var(--on-primary-container);
-      opacity: 0.45;
     }
 
     .fx-card.is-active .fx-sub-hint {
@@ -925,51 +919,63 @@
       gap: 1px;
     }
 
-    .fx-input-row {
+    .fx-value-scroll {
       width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
       display: flex;
-      align-items: baseline;
       justify-content: flex-end;
-      gap: 3px;
       min-width: 0;
     }
 
+    .fx-value-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fx-value-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
     .fx-sym {
-      font-size: 1.02rem;
+      font-size: 1.06rem;
       font-weight: 700;
       color: var(--on-surface-variant);
       flex-shrink: 0;
       pointer-events: none;
     }
 
-    .fx-input {
-      width: 100%;
-      min-width: 0;
-      border: none;
-      outline: none;
-      background: transparent;
-      text-align: right;
+    .fx-value {
       font-family: var(--font-display);
-      font-size: 1.72rem;
+      font-size: 1.76rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--on-surface);
-      caret-color: var(--primary);
       line-height: 1.15;
-      padding: 0;
-      user-select: text;
-      -webkit-user-select: text;
-      -webkit-appearance: none;
-      appearance: none;
+      white-space: nowrap;
     }
 
-    .fx-input::placeholder {
-      color: var(--on-surface-variant);
-      opacity: 0.45;
+    .fx-caret {
+      display: none;
+      width: 2.2px;
+      height: 1.25em;
+      border-radius: 2px;
+      background: var(--primary);
+      align-self: center;
+      margin-left: 1px;
+      flex-shrink: 0;
+      animation: fxCaretBlink 1.05s steps(1, end) infinite;
     }
 
-    .fx-card:not(.is-active) .fx-input {
-      color: var(--on-surface);
+    .fx-card.is-active .fx-caret {
+      display: inline-block;
+    }
+
+    @keyframes fxCaretBlink {
+      0%, 55%  { opacity: 1; }
+      56%, 100% { opacity: 0; }
     }
 
     .fx-sub-row {
@@ -1050,20 +1056,6 @@
 
     .fx-swap-btn.flipped svg {
       transform: rotate(180deg);
-    }
-
-    /* Keep currency cards spacious when mobile virtual keyboard opens */
-    @media (hover: none) and (pointer: coarse) {
-      html.fx-kbd-open .sci-toggle-row,
-      html.fx-kbd-open .sci-panel-wrapper,
-      html.fx-kbd-open .keypad {
-        display: none !important;
-      }
-
-      html.fx-kbd-open .display-card {
-        flex: 1 1 auto;
-        min-height: 0;
-      }
     }
 
     /* =========================================
@@ -2428,8 +2420,8 @@
         font-size: clamp(0.82rem, 3.2dvh, 1rem);
       }
 
-      .fx-input {
-        font-size: clamp(1.14rem, 5dvh, 1.52rem);
+      .fx-value {
+        font-size: clamp(1.18rem, 5.1dvh, 1.56rem);
       }
 
       .fx-sub-hint {
@@ -2571,26 +2563,18 @@
         </div>
 
         <div class="fx-cards-stack">
-          <div class="fx-card fx-card-from is-active" id="fxFromCard">
+          <div class="fx-card fx-card-from is-active" id="fxFromCard" role="button" tabindex="0" aria-label="Source currency amount, tap to edit using keypad">
             <button class="fx-code-btn" id="fxFromBtn" aria-label="Select source currency">
               <span id="fxFromCode">USD</span>
               <svg class="fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="fx-amount-wrap">
-              <div class="fx-input-row">
-                <span class="fx-sym" id="fxFromSym">$</span>
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  enterkeyhint="done"
-                  autocomplete="off"
-                  spellcheck="false"
-                  class="fx-input"
-                  id="fxFromInput"
-                  value="1"
-                  placeholder="0"
-                  aria-label="Enter source currency amount"
-                />
+              <div class="fx-value-scroll" id="fxFromScroll">
+                <span class="fx-value-group">
+                  <span class="fx-sym" id="fxFromSym">$</span>
+                  <span class="fx-value" id="fxFromVal">1</span>
+                  <span class="fx-caret" aria-hidden="true"></span>
+                </span>
               </div>
               <div class="fx-sub-row">
                 <span class="fx-sub-hint" id="fxFromHint">US Dollar</span>
@@ -2611,26 +2595,18 @@
             </svg>
           </button>
 
-          <div class="fx-card fx-card-to" id="fxToCard">
+          <div class="fx-card fx-card-to" id="fxToCard" role="button" tabindex="0" aria-label="Target currency amount, tap to edit using keypad">
             <button class="fx-code-btn" id="fxToBtn" aria-label="Select target currency">
               <span id="fxToCode">BDT</span>
               <svg class="fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="fx-amount-wrap">
-              <div class="fx-input-row">
-                <span class="fx-sym" id="fxToSym">৳</span>
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  enterkeyhint="done"
-                  autocomplete="off"
-                  spellcheck="false"
-                  class="fx-input"
-                  id="fxToInput"
-                  value="124.43"
-                  placeholder="0"
-                  aria-label="Enter target currency amount"
-                />
+              <div class="fx-value-scroll" id="fxToScroll">
+                <span class="fx-value-group">
+                  <span class="fx-sym" id="fxToSym">৳</span>
+                  <span class="fx-value" id="fxToVal">124.43</span>
+                  <span class="fx-caret" aria-hidden="true"></span>
+                </span>
               </div>
               <div class="fx-sub-row">
                 <span class="fx-sub-hint" id="fxToHint">Bangladeshi Taka</span>
@@ -2837,7 +2813,7 @@
                 <span class="setting-desc" id="ghReleaseStatus">Official APK builds &amp; changelog</span>
               </div>
             </div>
-            <span class="version-badge" id="ghVersionBadge">v1.8.0</span>
+            <span class="version-badge" id="ghVersionBadge">v1.8.1</span>
           </div>
 
           <div class="release-actions">
@@ -3051,7 +3027,8 @@
       const fxFromBtn = document.getElementById('fxFromBtn');
       const fxFromCode = document.getElementById('fxFromCode');
       const fxFromSym = document.getElementById('fxFromSym');
-      const fxFromInput = document.getElementById('fxFromInput');
+      const fxFromScroll = document.getElementById('fxFromScroll');
+      const fxFromVal = document.getElementById('fxFromVal');
       const fxFromHint = document.getElementById('fxFromHint');
       const fxCopyFromBtn = document.getElementById('fxCopyFromBtn');
 
@@ -3059,7 +3036,8 @@
       const fxToBtn = document.getElementById('fxToBtn');
       const fxToCode = document.getElementById('fxToCode');
       const fxToSym = document.getElementById('fxToSym');
-      const fxToInput = document.getElementById('fxToInput');
+      const fxToScroll = document.getElementById('fxToScroll');
+      const fxToVal = document.getElementById('fxToVal');
       const fxToHint = document.getElementById('fxToHint');
       const fxCopyToBtn = document.getElementById('fxCopyToBtn');
 
@@ -3981,7 +3959,6 @@
       let fxLastToPlain = '124.43';
       let fxPickerTarget = 'from'; // 'from' | 'to'
       let fxFetching = false;
-      let fxDirectTyping = false;
 
       const fxRates = {};
       CURRENCIES.forEach((c) => { fxRates[c.code] = c.rate; });
@@ -4125,12 +4102,18 @@
         }
       }
 
-      function fitFxInputSize(inputEl, text) {
+      function fitFxValueSize(valEl, text) {
         const len = (text || '').length;
-        inputEl.style.fontSize = len > 14 ? '1.12rem' : len > 10 ? '1.38rem' : '';
+        valEl.style.fontSize = len > 14 ? '1.14rem' : len > 10 ? '1.4rem' : '';
       }
 
-      function renderCurrency({ skipActiveInputWrite = false } = {}) {
+      function trimCarriedNumber(plain) {
+        if (!plain) return '0';
+        const trimmed = plain.includes('.') ? plain.replace(/\.?0+$/, '') : plain;
+        return trimmed === '' || trimmed === '-' ? '0' : trimmed;
+      }
+
+      function renderCurrency() {
         const fromInfo = CURRENCY_MAP.get(settings.fxFrom) || CURRENCIES[0];
         const toInfo = CURRENCY_MAP.get(settings.fxTo) || CURRENCIES[1];
         const { rate } = getPairRate(fromInfo.code, toInfo.code);
@@ -4146,8 +4129,8 @@
         fxFromCard.classList.toggle('is-active', fxActiveSide === 'from');
         fxToCard.classList.toggle('is-active', fxActiveSide === 'to');
 
-        const activeInput = fxActiveSide === 'from' ? fxFromInput : fxToInput;
-        const otherInput = fxActiveSide === 'from' ? fxToInput : fxFromInput;
+        const activeValEl = fxActiveSide === 'from' ? fxFromVal : fxToVal;
+        const otherValEl = fxActiveSide === 'from' ? fxToVal : fxFromVal;
         const activeInfo = fxActiveSide === 'from' ? fromInfo : toInfo;
         const otherInfo = fxActiveSide === 'from' ? toInfo : fromInfo;
         const activeHint = fxActiveSide === 'from' ? fxFromHint : fxToHint;
@@ -4155,11 +4138,8 @@
 
         const rawDisplay = fxExpression || '0';
         const formattedActive = formatWithCommas(rawDisplay);
-
-        if (!skipActiveInputWrite) {
-          activeInput.value = fxExpression === '' ? '' : formattedActive;
-        }
-        fitFxInputSize(activeInput, activeInput.value || '0');
+        activeValEl.textContent = formattedActive;
+        fitFxValueSize(activeValEl, formattedActive);
 
         let numericVal = 0;
         let hasValidAmount = true;
@@ -4186,8 +4166,8 @@
         if (hasValidAmount) {
           const converted = numericVal * conversionFactor;
           const formattedOther = formatCurrencyAmount(converted, otherInfo.code);
-          otherInput.value = formattedOther;
-          fitFxInputSize(otherInput, formattedOther);
+          otherValEl.textContent = formattedOther;
+          fitFxValueSize(otherValEl, formattedOther);
 
           const activePlain = formatNumber(numericVal).replace(/−/g, '-');
           const otherPlain = formattedOther.replace(/,/g, '').replace(/−/g, '-');
@@ -4199,121 +4179,49 @@
             fxLastFromPlain = otherPlain;
           }
         } else {
-          otherInput.value = '…';
+          otherValEl.textContent = '…';
         }
 
         otherHint.textContent = otherInfo.name;
         updateFxStatusUI();
+
+        requestAnimationFrame(() => {
+          fxFromScroll.scrollLeft = fxFromScroll.scrollWidth;
+          fxToScroll.scrollLeft = fxToScroll.scrollWidth;
+        });
       }
 
-      function normalizeTypedFxString(raw) {
-        if (!raw) return '';
-        return raw
-          .replace(/,/g, '')
-          .replace(/\s+/g, '')
-          .replace(/-/g, '−')
-          .replace(/\*/g, '×')
-          .replace(/\//g, '÷')
-          .replace(/[^0-9.+−×÷()%]/g, '');
-      }
-
-      function activateFxSide(side, { focusInput = false, selectAll = false } = {}) {
+      function activateFxSide(side) {
         if (fxActiveSide !== side) {
-          // Carry the visible value of the newly tapped card into fxExpression
+          feedback('ui');
           fxActiveSide = side;
-          const carried = side === 'from' ? fxLastFromPlain : fxLastToPlain;
-          fxExpression = (carried && carried !== '0') ? carried.replace(/-/g, '−') : '0';
+          const carried = trimCarriedNumber(side === 'from' ? fxLastFromPlain : fxLastToPlain);
+          fxExpression = carried.replace(/-/g, '−');
           fxReplaceNext = true;
           renderCurrency();
         }
-        if (focusInput) {
-          const targetInput = side === 'from' ? fxFromInput : fxToInput;
-          if (document.activeElement !== targetInput) {
-            targetInput.focus();
-          }
-          if (selectAll) {
-            requestAnimationFrame(() => {
-              try {
-                targetInput.select();
-              } catch {
-                // Ignore selection errors on unsupported inputs
-              }
-            });
-          }
-        }
       }
 
-      function syncKbdOpenClass() {
-        const ae = document.activeElement;
-        const isFxInput =
-          ae === fxFromInput ||
-          ae === fxToInput;
-        root.classList.toggle('fx-kbd-open', Boolean(currencyMode && isFxInput));
-      }
-
-      function wireFxInput(inputEl, cardEl, side) {
+      function wireFxCard(cardEl, side) {
         cardEl.addEventListener('click', (e) => {
           if (e.target.closest('.fx-code-btn') || e.target.closest('.fx-copy-btn')) return;
-          activateFxSide(side, { focusInput: true, selectAll: fxReplaceNext });
+          activateFxSide(side);
         });
 
-        inputEl.addEventListener('focus', () => {
-          const switching = fxActiveSide !== side;
-          if (switching) {
-            activateFxSide(side, { focusInput: false });
-          }
-          fxDirectTyping = true;
-          // Show clean unformatted editable number when focused
-          if (fxExpression === '0') {
-            inputEl.value = '';
-          } else {
-            inputEl.value = fxExpression.replace(/−/g, '-');
-            if (fxReplaceNext) {
-              requestAnimationFrame(() => {
-                try { inputEl.select(); } catch {}
-              });
-            }
-          }
-          syncKbdOpenClass();
-        });
-
-        inputEl.addEventListener('input', () => {
-          fxReplaceNext = false;
-          const cleaned = normalizeTypedFxString(inputEl.value);
-          fxExpression = cleaned;
-          renderCurrency({ skipActiveInputWrite: true });
-        });
-
-        inputEl.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
+        cardEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            if (e.target.closest('.fx-code-btn') || e.target.closest('.fx-copy-btn')) return;
             e.preventDefault();
-            handleFxEquals();
-            inputEl.blur();
-          } else if (e.key === 'Escape') {
-            e.preventDefault();
-            inputEl.blur();
+            e.stopPropagation();
+            activateFxSide(side);
           }
-        });
-
-        inputEl.addEventListener('blur', () => {
-          fxDirectTyping = false;
-          if (!fxExpression) fxExpression = '0';
-          renderCurrency();
-          setTimeout(syncKbdOpenClass, 60);
         });
       }
 
-      wireFxInput(fxFromInput, fxFromCard, 'from');
-      wireFxInput(fxToInput, fxToCard, 'to');
-
-      function blurFxInputsIfFocused() {
-        if (document.activeElement === fxFromInput || document.activeElement === fxToInput) {
-          document.activeElement.blur();
-        }
-      }
+      wireFxCard(fxFromCard, 'from');
+      wireFxCard(fxToCard, 'to');
 
       function handleFxInsert(val) {
-        blurFxInputsIfFocused();
         const isOp = OPERATORS.has(val) || val === '%' || val === '!';
 
         if (fxReplaceNext) {
@@ -4387,7 +4295,6 @@
       }
 
       function handleFxSmartParen() {
-        blurFxInputsIfFocused();
         if (fxReplaceNext) {
           fxExpression = '';
           fxReplaceNext = false;
@@ -4399,7 +4306,6 @@
       }
 
       function handleFxBackspace() {
-        blurFxInputsIfFocused();
         feedback('clear');
         fxReplaceNext = false;
         const fnMatch = fxExpression.match(/(sin|cos|tan|log|ln)\($/);
@@ -4412,7 +4318,6 @@
       }
 
       function handleFxClear() {
-        blurFxInputsIfFocused();
         feedback('clear');
         fxExpression = '';
         fxReplaceNext = false;
@@ -4470,8 +4375,6 @@
           }
         } else {
           toggleCurrencyPicker(false);
-          blurFxInputsIfFocused();
-          root.classList.remove('fx-kbd-open');
         }
 
         currencyDrawer.classList.toggle('open', open);
@@ -4566,7 +4469,6 @@
           : !currencyPickerSheet.classList.contains('open');
 
         if (open) {
-          blurFxInputsIfFocused();
           fxPickerTarget = target;
           pickerTitle.textContent = target === 'from' ? 'Convert From' : 'Convert To';
           fxSearchInput.value = '';
@@ -4998,7 +4900,7 @@
       // =========================================
       // GITHUB APP RELEASE & UPDATE CHECKER
       // =========================================
-      const APP_VERSION = 'v1.8.0';
+      const APP_VERSION = 'v1.8.1';
       const GITHUB_REPO = 'ur-beluga/M3-';
       const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
       const GITHUB_API_LATEST = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
