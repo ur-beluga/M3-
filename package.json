@@ -1,6 +1,6 @@
 {
   "name": "expressive-calculator",
-  "version": "1.8.4",
+  "version": "1.8.5",
   "private": true,
   "description": "Material 3 Expressive Calculator Android App & PWA",
   "scripts": {

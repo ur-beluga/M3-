@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expressive-calc-v7';
+const CACHE_NAME = 'expressive-calc-v8';
 const CORE_ASSETS = [
   './',
   './index.html',

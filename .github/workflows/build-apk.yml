@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release version tag (e.g. v1.8.4). Leave empty to only build artifact.'
+        description: 'Release version tag (e.g. v1.8.5). Leave empty to only build artifact.'
         type: string
         required: false
-        default: 'v1.8.4'
+        default: 'v1.8.5'
 
 permissions:
   contents: write
@@ -108,7 +108,7 @@ jobs:
             echo "::warning::Icon generation failed; using default Capacitor Android assets."
           fi
 
-      - name: Configure instant native Android animated intro splash
+      - name: Configure instant native Android Canvas intro overlay
         run: |
           python3 scripts/setup_native_intro.py
 
@@ -257,7 +257,7 @@ jobs:
 
           NOTES="## Expressive Calculator ${TAG}
 
-          - **Animated Opening Intro & Custom App Icon:** Zero-delay native Android AnimatedVectorDrawable opening intro running from frame 0 while WebView loads in parallel (eliminates cold-start black screen delay), with Settings toggle and Replay button
+          - **Animated Opening Intro & Custom App Icon:** Instant native Android Canvas opening intro running in MainActivity while WebView loads in parallel (zero 2-3s blank screen delay and zero SplashScreen lockups), with Settings toggle, Replay button, and tap-to-skip
           - **Live Exchange Rate Converter:** Emoji-free two-way currency converter covering 22 currencies (USD, BDT, EUR, GBP, INR, SAR, AED, and more) with live rate fetching, offline caching, soft tonal active-card elevation, and direct custom number typing
           - **Swipe-Left History Delete:** Swipe any individual calculation card left in History to delete it with smooth row collapse and Gboard sound feedback, alongside instant full-history clear
           - **In-App GitHub Releases Section:** Check for updates and jump straight to the latest APK release directly from Settings
