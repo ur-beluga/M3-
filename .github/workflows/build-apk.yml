@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release version tag (e.g. v1.7.0). Leave empty to only build artifact.'
+        description: 'Release version tag (e.g. v1.8.0). Leave empty to only build artifact.'
         type: string
         required: false
-        default: 'v1.7.0'
+        default: 'v1.8.0'
 
 permissions:
   contents: write
@@ -79,6 +79,28 @@ jobs:
           if [ ! -d android ]; then
             npx cap add android
           fi
+
+      - name: Sync Android versionCode and versionName from package.json
+        run: |
+          python3 - << 'PYEOF'
+          import json, re
+          from pathlib import Path
+
+          pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
+          ver = pkg.get("version", "1.8.0").strip()
+          parts = [int(x) for x in re.findall(r"\d+", ver)[:3]]
+          while len(parts) < 3:
+              parts.append(0)
+          ver_code = parts[0] * 10000 + parts[1] * 100 + parts[2]
+
+          gradle_path = Path("android/app/build.gradle")
+          if gradle_path.exists():
+              txt = gradle_path.read_text(encoding="utf-8")
+              txt = re.sub(r'versionCode\s+\d+', f'versionCode {ver_code}', txt, count=1)
+              txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "{ver}"', txt, count=1)
+              gradle_path.write_text(txt, encoding="utf-8")
+              print(f"Configured Android versionName={ver}, versionCode={ver_code}")
+          PYEOF
 
       - name: Generate Material 3 Adaptive Icons
         run: |
@@ -301,10 +323,11 @@ jobs:
 
           NOTES="## Expressive Calculator ${TAG}
 
-          - **Design:** Material 3 Expressive UI with Google Sans Flex typography
-          - **Number Formatting:** Live thousands comma grouping (\`1,000\`, \`10,000\`, \`1,000,000\`) across display, live preview, and history
-          - **Themes:** Purple, Orange, Blue, and Grey (Light & Dark modes)
-          - **Features:** Scientific calculator, calculation history with instant clear, Gboard key sound, and edge-to-edge full-screen launch
+          - **Live Exchange Rate Converter:** Emoji-free two-way currency converter covering 22 currencies (USD, BDT, EUR, GBP, INR, SAR, AED, and more) with live rate fetching, offline caching, soft tonal active-card elevation, and direct custom number typing
+          - **Swipe-Left History Delete:** Swipe any individual calculation card left in History to delete it with smooth row collapse and Gboard sound feedback, alongside instant full-history clear
+          - **In-App GitHub Releases Section:** Check for updates and jump straight to the latest APK release directly from Settings
+          - **Long-Press Backspace & Two-Pane Landscape:** Hold Backspace for 500ms to clear all; rotate sideways for a zero-clipping two-pane layout with all 10 scientific keys visible
+          - **Material 3 Expressive Craft:** Offline Google Sans Flex typography, smooth thousands comma formatting (\`1,000\`, \`10,000\`), 4 custom themes (Purple, Orange, Blue, Grey) in Light & Dark modes, Gboard key sounds, and instant full-screen launch
           - **Build:** ${BUILD_NOTE}
 
           ### How to Install

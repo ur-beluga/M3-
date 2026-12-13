@@ -669,6 +669,576 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
 
+
+    /* =========================================
+       LIVE CURRENCY CONVERTER OVERLAY (TWO-WAY EDITABLE)
+       ========================================= */
+    .currency-drawer {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-display);
+      z-index: 10;
+      padding: 13px 15px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-radius: var(--radius-display);
+      transform: translate3d(0, 104%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.42s var(--spring-snappy),
+        opacity 0.22s ease;
+    }
+
+    .currency-drawer.open {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fx-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .fx-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .fx-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    .fx-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .fx-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .fx-status-pill.is-cached .fx-status-dot {
+      background: var(--primary);
+      opacity: 0.6;
+    }
+
+    .fx-status-pill.is-offline .fx-status-dot {
+      background: var(--on-surface-variant);
+      opacity: 0.55;
+    }
+
+    .fx-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .fx-mini-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.36s var(--spring-expressive);
+    }
+
+    .fx-mini-btn:active {
+      transform: scale(0.86);
+    }
+
+    .fx-mini-btn svg {
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+    }
+
+    .fx-mini-btn.spinning svg {
+      animation: fxSpin 0.75s linear infinite;
+    }
+
+    @keyframes fxSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .fx-cards-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .fx-card {
+      position: relative;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: none;
+      min-height: 60px;
+      flex: 1;
+      max-height: 86px;
+      cursor: text;
+      box-shadow:
+        0 2px 8px -3px rgba(0, 0, 0, 0.08),
+        0 1px 2px rgba(0, 0, 0, 0.04);
+      transition:
+        background-color 0.22s var(--spring-smooth),
+        color 0.18s ease,
+        box-shadow 0.24s var(--spring-smooth);
+    }
+
+    .fx-card.is-active {
+      z-index: 1;
+      background: var(--primary-container);
+      background: color-mix(in srgb, var(--primary) 20%, var(--surface));
+      color: var(--on-primary-container);
+      box-shadow:
+        0 8px 20px -6px color-mix(in srgb, var(--primary) 32%, rgba(0, 0, 0, 0.18)),
+        0 2px 6px -2px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-mode="dark"] .fx-card {
+      box-shadow:
+        0 4px 12px -4px rgba(0, 0, 0, 0.42),
+        0 1px 3px rgba(0, 0, 0, 0.26);
+    }
+
+    [data-mode="dark"] .fx-card.is-active {
+      box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.6),
+        0 4px 12px -4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .fx-card.is-active .fx-code-btn {
+      background: var(--surface);
+      color: var(--on-surface);
+    }
+
+    .fx-card.is-active .fx-chevron {
+      color: var(--on-surface-variant);
+      opacity: 0.9;
+    }
+
+    .fx-card.is-active .fx-sym {
+      color: var(--on-primary-container);
+      opacity: 0.72;
+    }
+
+    .fx-card.is-active .fx-input {
+      color: var(--on-primary-container);
+      caret-color: var(--primary);
+    }
+
+    .fx-card.is-active .fx-input::placeholder {
+      color: var(--on-primary-container);
+      opacity: 0.45;
+    }
+
+    .fx-card.is-active .fx-sub-hint {
+      color: var(--on-primary-container);
+      opacity: 0.72;
+    }
+
+    .fx-card.is-active .fx-copy-btn {
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+      color: var(--on-primary-container);
+    }
+
+    .fx-card.is-active .fx-copy-btn:active {
+      color: var(--primary);
+    }
+
+    .fx-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: var(--surface-display);
+      color: var(--on-surface);
+      padding: 8px 10px 8px 12px;
+      border-radius: 15px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 0.34s var(--spring-expressive), background 0.16s ease;
+    }
+
+    .fx-code-btn:active {
+      transform: scale(0.91);
+    }
+
+    .fx-chevron {
+      width: 13px;
+      height: 13px;
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+
+    .fx-amount-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      text-align: right;
+      gap: 1px;
+    }
+
+    .fx-input-row {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .fx-sym {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .fx-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: right;
+      font-family: var(--font-display);
+      font-size: 1.72rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      caret-color: var(--primary);
+      line-height: 1.15;
+      padding: 0;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .fx-input::placeholder {
+      color: var(--on-surface-variant);
+      opacity: 0.45;
+    }
+
+    .fx-card:not(.is-active) .fx-input {
+      color: var(--on-surface);
+    }
+
+    .fx-sub-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fx-sub-hint {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fx-copy-btn {
+      border: none;
+      background: var(--surface-display);
+      color: var(--on-surface-variant);
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 0.3s var(--spring-expressive), color 0.15s ease;
+    }
+
+    .fx-copy-btn:active {
+      transform: scale(0.84);
+      color: var(--primary);
+    }
+
+    .fx-copy-btn svg {
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+
+    .fx-swap-btn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate3d(-50%, -50%, 0);
+      z-index: 4;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid var(--surface-display);
+      background: var(--surface);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 5px 14px -3px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: transform 0.42s var(--spring-expressive);
+    }
+
+    .fx-swap-btn:active {
+      transform: translate3d(-50%, -50%, 0) scale(0.86);
+    }
+
+    .fx-swap-btn svg {
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+      transition: transform 0.44s var(--spring-expressive);
+    }
+
+    .fx-swap-btn.flipped svg {
+      transform: rotate(180deg);
+    }
+
+    /* Keep currency cards spacious when mobile virtual keyboard opens */
+    @media (hover: none) and (pointer: coarse) {
+      html.fx-kbd-open .sci-toggle-row,
+      html.fx-kbd-open .sci-panel-wrapper,
+      html.fx-kbd-open .keypad {
+        display: none !important;
+      }
+
+      html.fx-kbd-open .display-card {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+    }
+
+    /* =========================================
+       CURRENCY PICKER BOTTOM SHEET
+       ========================================= */
+    .picker-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 32;
+      max-height: 82%;
+      background: var(--surface-sheet);
+      border-radius: 34px 34px 0 0;
+      padding: 12px 18px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.24);
+      border-top: 1px solid var(--outline);
+      transform: translate3d(0, 106%, 0);
+      pointer-events: none;
+      will-change: transform;
+      transition: transform 0.44s var(--spring-snappy);
+    }
+
+    .picker-sheet.open {
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .fx-search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .fx-search-input {
+      width: 100%;
+      border: 2px solid var(--outline);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 14px 10px 38px;
+      border-radius: 18px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.2s ease;
+    }
+
+    .fx-search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .fx-search-input::placeholder {
+      color: var(--on-surface-variant);
+      opacity: 0.7;
+    }
+
+    .fx-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .fx-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+    }
+
+    .fx-option {
+      width: 100%;
+      border: 2px solid transparent;
+      background: var(--surface-display);
+      border-radius: 18px;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.34s var(--spring-expressive);
+    }
+
+    .fx-option:active {
+      transform: scale(0.97);
+    }
+
+    .fx-option.active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .fx-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .fx-opt-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .fx-option.active .fx-opt-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .fx-opt-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .fx-opt-code {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+
+    .fx-option.active .fx-opt-code {
+      color: var(--on-primary-container);
+    }
+
+    .fx-opt-name {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fx-opt-rate {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fx-empty {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
     /* =========================================
        SLIDE-DOWN HISTORY OVERLAY
        ========================================= */
@@ -737,6 +1307,7 @@
     .history-list {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -744,7 +1315,54 @@
       scrollbar-width: thin;
     }
 
+    .history-swipe-row {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--tertiary-container);
+      transition:
+        height 0.22s var(--spring-smooth),
+        opacity 0.18s ease,
+        margin 0.22s var(--spring-smooth);
+    }
+
+    .history-delete-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 18px;
+      gap: 6px;
+      color: var(--on-tertiary-container);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity 0.16s ease, background-color 0.16s ease;
+    }
+
+    .history-delete-bg svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      transition: transform 0.28s var(--spring-expressive);
+    }
+
+    .history-swipe-row.is-ready .history-delete-bg {
+      opacity: 1;
+    }
+
+    .history-swipe-row.is-ready .history-delete-bg svg {
+      transform: scale(1.18);
+    }
+
     .history-item {
+      position: relative;
+      z-index: 1;
+      width: 100%;
       background: var(--surface);
       border: none;
       border-radius: 18px;
@@ -754,12 +1372,22 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      touch-action: manipulation;
-      transition: transform 0.34s var(--spring-expressive);
+      touch-action: pan-y;
+      will-change: transform;
+      transition: transform 0.34s var(--spring-snappy), opacity 0.2s ease;
     }
 
-    .history-item:active {
-      transform: scale(0.95);
+    .history-item.is-swiping {
+      transition: none;
+    }
+
+    .history-item.is-deleting {
+      transition: transform 0.22s var(--ease-out-expo), opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .history-item:not(.is-swiping):not(.is-deleting):active {
+      transform: scale(0.97);
     }
 
     .history-expr {
@@ -1343,6 +1971,104 @@
       transform: scale(1);
     }
 
+    /* GitHub App Release Section in Settings */
+    .setting-section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .repo-chip-link {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.32s var(--spring-expressive), color 0.16s ease;
+    }
+
+    .repo-chip-link:active {
+      transform: scale(0.92);
+      color: var(--primary);
+    }
+
+    .repo-chip-link svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .version-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .version-badge.has-update {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .release-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .release-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.34s var(--spring-expressive), background 0.16s ease;
+    }
+
+    .release-btn:active {
+      transform: scale(0.94);
+    }
+
+    .release-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .release-btn-secondary {
+      background: var(--surface);
+      color: var(--on-surface);
+    }
+
+    .release-btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .release-btn.checking svg {
+      animation: fxSpin 0.75s linear infinite;
+    }
+
+
     /* =========================================
        DESKTOP CARD LAYOUT (PHONES STAY FULL-SCREEN BY DEFAULT)
        ========================================= */
@@ -1372,6 +2098,11 @@
 
       .display-card {
         min-height: 205px;
+        transition: min-height 0.25s ease;
+      }
+
+      .display-card.currency-open {
+        min-height: 246px;
       }
 
       .key {
@@ -1420,7 +2151,7 @@
         box-shadow: none;
         display: grid;
         /* Left: Display + History + DEG | Right: 2 scientific cols + 4 main keypad cols */
-        grid-template-columns: minmax(215px, 40%) minmax(0, 2fr) minmax(0, 4fr);
+        grid-template-columns: minmax(232px, 41%) minmax(0, 2fr) minmax(0, 4fr);
         grid-template-rows: minmax(0, 1fr);
         column-gap: clamp(6px, 1.4vw, 12px);
         row-gap: 0;
@@ -1441,17 +2172,17 @@
       }
 
       .top-bar {
-        gap: 6px;
+        gap: 4px;
         flex-shrink: 0;
       }
 
       .top-bar-group {
-        gap: 6px;
+        gap: 4px;
       }
 
       .icon-btn {
-        width: clamp(32px, 9.2dvh, 38px);
-        height: clamp(32px, 9.2dvh, 38px);
+        width: clamp(30px, 8.6dvh, 36px);
+        height: clamp(30px, 8.6dvh, 36px);
       }
 
       .icon-btn svg {
@@ -1500,9 +2231,18 @@
         gap: 6px;
       }
 
+      .history-swipe-row {
+        border-radius: 14px;
+      }
+
       .history-item {
         padding: 8px 12px;
         border-radius: 14px;
+      }
+
+      .history-delete-bg {
+        padding: 0 14px;
+        font-size: 0.72rem;
       }
 
       /* Hide portrait Scientific drawer toggle; show all 10 scientific keys permanently */
@@ -1638,6 +2378,93 @@
         gap: 5px;
         border-radius: 16px;
       }
+
+      .release-btn {
+        padding: 8px 10px;
+        border-radius: 14px;
+        font-size: 0.75rem;
+      }
+
+      /* Compact Currency Converter & Picker in Landscape */
+      .currency-drawer {
+        border-radius: clamp(20px, 6dvh, 28px);
+        padding: clamp(8px, 2.2dvh, 12px) clamp(10px, 1.8vw, 14px);
+        gap: clamp(5px, 1.4dvh, 8px);
+      }
+
+      .fx-title {
+        font-size: clamp(0.8rem, 3.2dvh, 0.92rem);
+      }
+
+      .fx-status-pill {
+        font-size: 0.62rem;
+        padding: 2px 6px;
+      }
+
+      .fx-mini-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      .fx-cards-stack {
+        gap: 6px;
+      }
+
+      .fx-card {
+        padding: clamp(5px, 1.6dvh, 9px) clamp(8px, 1.4vw, 12px);
+        border-radius: 16px;
+        min-height: 0;
+        max-height: none;
+      }
+
+      .fx-code-btn {
+        padding: 5px 8px;
+        border-radius: 12px;
+        font-size: clamp(0.76rem, 3.2dvh, 0.86rem);
+        gap: 4px;
+      }
+
+      .fx-sym {
+        font-size: clamp(0.82rem, 3.2dvh, 1rem);
+      }
+
+      .fx-input {
+        font-size: clamp(1.14rem, 5dvh, 1.52rem);
+      }
+
+      .fx-sub-hint {
+        font-size: 0.63rem;
+      }
+
+      .fx-copy-btn {
+        width: 20px;
+        height: 20px;
+      }
+
+      .fx-swap-btn {
+        width: 28px;
+        height: 28px;
+        border-width: 2px;
+      }
+
+      .fx-swap-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .picker-sheet {
+        left: 50%;
+        right: auto;
+        width: min(460px, calc(100% - var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) - var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) - 24px));
+        max-height: calc(100dvh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 10px);
+        border-radius: 26px 26px 0 0;
+        padding: 10px 16px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px);
+        transform: translate3d(-50%, 106%, 0);
+      }
+
+      .picker-sheet.open {
+        transform: translate3d(-50%, 0, 0);
+      }
     }
 
     /* =========================================
@@ -1677,6 +2504,13 @@
             </svg>
           </button>
 
+          <button class="icon-btn" id="currencyBtn" title="Exchange rate converter" aria-label="Toggle currency converter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4 4 4"/>
+              <path d="M17 8v12m0 0 4-4m-4 4-4-4"/>
+            </svg>
+          </button>
+
           <button class="status-chip" id="angleChip" title="Toggle Degrees / Radians" aria-label="Toggle angle unit, currently degrees">
             <span class="status-dot" aria-hidden="true"></span>
             <span id="angleLabel">DEG</span>
@@ -1713,6 +2547,104 @@
           <div class="expression-display" id="expressionDisplay"><span class="disp-char">0</span></div>
         </div>
         <div class="live-preview" id="livePreview"></div>
+      </div>
+
+      <!-- Live Exchange Rate Converter Drawer (Two-Way Editable) -->
+      <div class="currency-drawer" id="currencyDrawer" role="region" aria-label="Currency exchange rate converter" aria-hidden="true">
+        <div class="fx-header">
+          <div class="fx-title-group">
+            <span class="fx-title">Exchange</span>
+            <span class="fx-status-pill is-offline" id="fxStatusPill">
+              <span class="fx-status-dot" aria-hidden="true"></span>
+              <span id="fxStatusText">Offline</span>
+            </span>
+          </div>
+          <div class="fx-header-actions">
+            <button class="fx-mini-btn" id="fxRefreshBtn" title="Refresh live exchange rates" aria-label="Refresh exchange rates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <path d="M21 3v6h-6"/>
+              </svg>
+            </button>
+            <button class="text-pill-btn" id="closeCurrencyBtn" aria-label="Close currency converter">Calc</button>
+          </div>
+        </div>
+
+        <div class="fx-cards-stack">
+          <div class="fx-card fx-card-from is-active" id="fxFromCard">
+            <button class="fx-code-btn" id="fxFromBtn" aria-label="Select source currency">
+              <span id="fxFromCode">USD</span>
+              <svg class="fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="fx-amount-wrap">
+              <div class="fx-input-row">
+                <span class="fx-sym" id="fxFromSym">$</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  autocomplete="off"
+                  spellcheck="false"
+                  class="fx-input"
+                  id="fxFromInput"
+                  value="1"
+                  placeholder="0"
+                  aria-label="Enter source currency amount"
+                />
+              </div>
+              <div class="fx-sub-row">
+                <span class="fx-sub-hint" id="fxFromHint">US Dollar</span>
+                <button class="fx-copy-btn" id="fxCopyFromBtn" title="Copy source amount" aria-label="Copy source amount">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="fx-swap-btn" id="fxSwapBtn" title="Swap currencies" aria-label="Swap source and target currencies">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4 4 4"/>
+              <path d="M17 8v12m0 0 4-4m-4 4-4-4"/>
+            </svg>
+          </button>
+
+          <div class="fx-card fx-card-to" id="fxToCard">
+            <button class="fx-code-btn" id="fxToBtn" aria-label="Select target currency">
+              <span id="fxToCode">BDT</span>
+              <svg class="fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="fx-amount-wrap">
+              <div class="fx-input-row">
+                <span class="fx-sym" id="fxToSym">৳</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  autocomplete="off"
+                  spellcheck="false"
+                  class="fx-input"
+                  id="fxToInput"
+                  value="124.43"
+                  placeholder="0"
+                  aria-label="Enter target currency amount"
+                />
+              </div>
+              <div class="fx-sub-row">
+                <span class="fx-sub-hint" id="fxToHint">Bangladeshi Taka</span>
+                <button class="fx-copy-btn" id="fxCopyToBtn" title="Copy converted amount" aria-label="Copy converted amount">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Slide-Down History Drawer -->
@@ -1871,7 +2803,103 @@
             </button>
           </div>
         </div>
+
+        <!-- GitHub App Release Card -->
+        <div class="setting-card">
+          <div class="setting-section-row">
+            <span class="setting-section-label">App Release</span>
+            <a
+              class="repo-chip-link"
+              id="ghRepoLink"
+              href="https://github.com/ur-beluga/M3-"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open ur-beluga/M3- repository on GitHub"
+            >
+              <span>ur-beluga/M3-</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+              </div>
+              <div class="setting-text">
+                <span class="setting-name">GitHub Releases</span>
+                <span class="setting-desc" id="ghReleaseStatus">Official APK builds &amp; changelog</span>
+              </div>
+            </div>
+            <span class="version-badge" id="ghVersionBadge">v1.8.0</span>
+          </div>
+
+          <div class="release-actions">
+            <button class="release-btn release-btn-secondary" id="checkUpdateBtn" aria-label="Check for GitHub app updates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <path d="M21 3v6h-6"/>
+              </svg>
+              <span id="checkUpdateLabel">Check Update</span>
+            </button>
+
+            <a
+              class="release-btn release-btn-primary"
+              id="openReleasesBtn"
+              href="https://github.com/ur-beluga/M3-/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open latest GitHub release"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="openReleasesLabel">Latest Release</span>
+            </a>
+          </div>
+        </div>
       </div>
+    </aside>
+
+    <!-- Currency Picker Bottom Sheet -->
+    <aside
+      class="picker-sheet"
+      id="currencyPickerSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pickerTitle"
+      aria-hidden="true"
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="pickerTitle">Select Currency</h2>
+        <button class="text-pill-btn" id="closePickerBtn" aria-label="Close currency picker">Done</button>
+      </div>
+
+      <div class="fx-search-wrap">
+        <svg class="fx-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          type="text"
+          class="fx-search-input"
+          id="fxSearchInput"
+          placeholder="Search currency (USD, BDT, Euro...)"
+          autocomplete="off"
+          aria-label="Search currencies"
+        />
+      </div>
+
+      <div class="fx-list" id="fxCurrencyList"></div>
     </aside>
   </main>
 
@@ -1904,11 +2932,43 @@
         grey:   { light: '#ededf0', dark: '#101113' }
       };
 
+      const FX_CACHE_KEY = 'm3_expressive_fx_rates_v1';
+      const FX_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+      const CURRENCIES = [
+        { code: 'USD', name: 'US Dollar',         symbol: '$',   rate: 1 },
+        { code: 'BDT', name: 'Bangladeshi Taka',  symbol: '৳',   rate: 124.4269 },
+        { code: 'EUR', name: 'Euro',              symbol: '€',   rate: 0.927 },
+        { code: 'GBP', name: 'British Pound',     symbol: '£',   rate: 0.785 },
+        { code: 'INR', name: 'Indian Rupee',      symbol: '₹',   rate: 84.85 },
+        { code: 'SAR', name: 'Saudi Riyal',       symbol: '﷼',   rate: 3.75 },
+        { code: 'AED', name: 'UAE Dirham',        symbol: 'د.إ', rate: 3.6725 },
+        { code: 'QAR', name: 'Qatari Riyal',      symbol: '﷼',   rate: 3.64 },
+        { code: 'KWD', name: 'Kuwaiti Dinar',     symbol: 'د.ك', rate: 0.307 },
+        { code: 'OMR', name: 'Omani Rial',        symbol: '﷼',   rate: 0.3845 },
+        { code: 'MYR', name: 'Malaysian Ringgit', symbol: 'RM',  rate: 4.42 },
+        { code: 'SGD', name: 'Singapore Dollar',  symbol: 'S$',  rate: 1.34 },
+        { code: 'JPY', name: 'Japanese Yen',      symbol: '¥',   rate: 152.5 },
+        { code: 'CNY', name: 'Chinese Yuan',      symbol: '¥',   rate: 7.24 },
+        { code: 'CAD', name: 'Canadian Dollar',   symbol: 'C$',  rate: 1.41 },
+        { code: 'AUD', name: 'Australian Dollar', symbol: 'A$',  rate: 1.54 },
+        { code: 'CHF', name: 'Swiss Franc',       symbol: 'Fr',  rate: 0.885 },
+        { code: 'KRW', name: 'South Korean Won',  symbol: '₩',   rate: 1415 },
+        { code: 'PKR', name: 'Pakistani Rupee',   symbol: '₨',   rate: 278.5 },
+        { code: 'TRY', name: 'Turkish Lira',      symbol: '₺',   rate: 34.9 },
+        { code: 'BRL', name: 'Brazilian Real',    symbol: 'R$',  rate: 5.95 },
+        { code: 'THB', name: 'Thai Baht',         symbol: '฿',   rate: 34.2 }
+      ];
+
+      const CURRENCY_MAP = new Map(CURRENCIES.map((c) => [c.code, c]));
+
       const defaultSettings = {
         theme: 'purple',
         mode: 'light',
         soundEnabled: true,
-        angleMode: 'DEG'
+        angleMode: 'DEG',
+        fxFrom: 'USD',
+        fxTo: 'BDT'
       };
 
       function sanitizeSettings(raw) {
@@ -1918,6 +2978,8 @@
         if (typeof raw.mode === 'string' && VALID_MODES.has(raw.mode)) clean.mode = raw.mode;
         if (typeof raw.soundEnabled === 'boolean') clean.soundEnabled = raw.soundEnabled;
         if (typeof raw.angleMode === 'string' && VALID_ANGLES.has(raw.angleMode)) clean.angleMode = raw.angleMode;
+        if (typeof raw.fxFrom === 'string' && CURRENCY_MAP.has(raw.fxFrom)) clean.fxFrom = raw.fxFrom;
+        if (typeof raw.fxTo === 'string' && CURRENCY_MAP.has(raw.fxTo)) clean.fxTo = raw.fxTo;
         return clean;
       }
 
@@ -1973,9 +3035,41 @@
       const displayScreen = document.getElementById('displayScreen');
       const toastEl = document.getElementById('toast');
 
+      const displayCardEl = document.querySelector('.display-card');
       const historyDrawer = document.getElementById('historyDrawer');
       const historyListEl = document.getElementById('historyList');
       const historyBtn = document.getElementById('historyBtn');
+
+      const currencyBtn = document.getElementById('currencyBtn');
+      const currencyDrawer = document.getElementById('currencyDrawer');
+      const closeCurrencyBtn = document.getElementById('closeCurrencyBtn');
+      const fxStatusPill = document.getElementById('fxStatusPill');
+      const fxStatusText = document.getElementById('fxStatusText');
+      const fxRefreshBtn = document.getElementById('fxRefreshBtn');
+
+      const fxFromCard = document.getElementById('fxFromCard');
+      const fxFromBtn = document.getElementById('fxFromBtn');
+      const fxFromCode = document.getElementById('fxFromCode');
+      const fxFromSym = document.getElementById('fxFromSym');
+      const fxFromInput = document.getElementById('fxFromInput');
+      const fxFromHint = document.getElementById('fxFromHint');
+      const fxCopyFromBtn = document.getElementById('fxCopyFromBtn');
+
+      const fxToCard = document.getElementById('fxToCard');
+      const fxToBtn = document.getElementById('fxToBtn');
+      const fxToCode = document.getElementById('fxToCode');
+      const fxToSym = document.getElementById('fxToSym');
+      const fxToInput = document.getElementById('fxToInput');
+      const fxToHint = document.getElementById('fxToHint');
+      const fxCopyToBtn = document.getElementById('fxCopyToBtn');
+
+      const fxSwapBtn = document.getElementById('fxSwapBtn');
+
+      const currencyPickerSheet = document.getElementById('currencyPickerSheet');
+      const pickerTitle = document.getElementById('pickerTitle');
+      const closePickerBtn = document.getElementById('closePickerBtn');
+      const fxSearchInput = document.getElementById('fxSearchInput');
+      const fxCurrencyList = document.getElementById('fxCurrencyList');
 
       const modeBtn = document.getElementById('modeBtn');
       const modeIcon = document.getElementById('modeIcon');
@@ -1991,6 +3085,13 @@
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
 
       const soundSwitch = document.getElementById('soundSwitch');
+      const ghRepoLink = document.getElementById('ghRepoLink');
+      const ghReleaseStatus = document.getElementById('ghReleaseStatus');
+      const ghVersionBadge = document.getElementById('ghVersionBadge');
+      const checkUpdateBtn = document.getElementById('checkUpdateBtn');
+      const checkUpdateLabel = document.getElementById('checkUpdateLabel');
+      const openReleasesBtn = document.getElementById('openReleasesBtn');
+      const openReleasesLabel = document.getElementById('openReleasesLabel');
 
       const keypadEl = document.getElementById('keypad');
       const allKeys = Array.from(keypadEl.querySelectorAll('.key'));
@@ -2660,6 +3761,10 @@
       }
 
       function handleInsert(val) {
+        if (currencyMode) {
+          handleFxInsert(val);
+          return;
+        }
         const isOp = OPERATORS.has(val) || val === '%' || val === '!';
 
         if (justEvaluated) {
@@ -2737,6 +3842,10 @@
       }
 
       function handleSmartParen() {
+        if (currencyMode) {
+          handleFxSmartParen();
+          return;
+        }
         if (justEvaluated) {
           expression = '';
           justEvaluated = false;
@@ -2749,6 +3858,10 @@
       }
 
       function handleBackspace() {
+        if (currencyMode) {
+          handleFxBackspace();
+          return;
+        }
         feedback('clear');
         if (justEvaluated) {
           justEvaluated = false;
@@ -2764,6 +3877,10 @@
       }
 
       function handleClear() {
+        if (currencyMode) {
+          handleFxClear();
+          return;
+        }
         feedback('clear');
         expression = '';
         justEvaluated = false;
@@ -2775,6 +3892,10 @@
       }
 
       function handleEquals() {
+        if (currencyMode) {
+          handleFxEquals();
+          return;
+        }
         if (!expression) return;
         try {
           const result = evaluateExpression(expression);
@@ -2848,9 +3969,865 @@
         }
       });
 
+
       // =========================================
-      // HISTORY DRAWER (SAFE DOM / NO innerHTML)
+      // LIVE EXCHANGE RATE ENGINE (TWO-WAY EDITABLE + CUSTOM RATE)
       // =========================================
+      let currencyMode = false;
+      let fxActiveSide = 'from'; // 'from' (top card) | 'to' (bottom card)
+      let fxExpression = '1';
+      let fxReplaceNext = true;
+      let fxLastFromPlain = '1';
+      let fxLastToPlain = '124.43';
+      let fxPickerTarget = 'from'; // 'from' | 'to'
+      let fxFetching = false;
+      let fxDirectTyping = false;
+
+      const fxRates = {};
+      CURRENCIES.forEach((c) => { fxRates[c.code] = c.rate; });
+      let fxSourceState = 'offline'; // 'live' | 'cached' | 'offline'
+      let fxUpdatedAt = 0;
+
+      function loadCachedFxRates() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+          if (raw && typeof raw === 'object' && raw.rates && typeof raw.rates === 'object') {
+            let count = 0;
+            for (const c of CURRENCIES) {
+              const v = raw.rates[c.code];
+              if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+                fxRates[c.code] = v;
+                count++;
+              }
+            }
+            if (count >= 2 && typeof raw.updatedAt === 'number') {
+              fxUpdatedAt = raw.updatedAt;
+              fxSourceState = (Date.now() - fxUpdatedAt) < FX_REFRESH_INTERVAL_MS ? 'live' : 'cached';
+            }
+          }
+        } catch {
+          // Keep built-in fallback rates
+        }
+      }
+
+      function saveCachedFxRates() {
+        try {
+          localStorage.setItem(FX_CACHE_KEY, JSON.stringify({
+            rates: fxRates,
+            updatedAt: fxUpdatedAt
+          }));
+        } catch {
+          // Ignore quota errors
+        }
+      }
+
+      function getPairRate(fromCode, toCode) {
+        if (fromCode === toCode) return { rate: 1 };
+        const rFrom = fxRates[fromCode] || 1;
+        const rTo = fxRates[toCode] || 1;
+        return { rate: rTo / rFrom };
+      }
+
+      function formatCurrencyAmount(val, code, trimZeroes = false) {
+        if (!Number.isFinite(val)) return '0';
+        if (Math.abs(val) < 1e-12) return '0';
+        const sign = val < 0 ? '−' : '';
+        const abs = Math.abs(val);
+        if (abs >= 1e12) return toDisplayScientific(abs, sign);
+        let decimals = 2;
+        if (code === 'KWD' || code === 'OMR') decimals = 3;
+        else if ((code === 'JPY' || code === 'KRW') && abs >= 1) decimals = 0;
+        if (abs > 0 && abs < 0.01) decimals = 6;
+        else if (abs > 0 && abs < 1) decimals = 4;
+        const fixed = abs.toFixed(decimals);
+        const out = (decimals > 2 || trimZeroes) ? fixed.replace(/\.?0+$/, '') : fixed;
+        return sign + formatWithCommas(out);
+      }
+
+      function updateFxStatusUI() {
+        fxStatusPill.classList.remove('is-cached', 'is-offline');
+        if (fxSourceState === 'live') {
+          fxStatusText.textContent = 'Live';
+        } else if (fxSourceState === 'cached') {
+          fxStatusPill.classList.add('is-cached');
+          fxStatusText.textContent = 'Cached';
+        } else {
+          fxStatusPill.classList.add('is-offline');
+          fxStatusText.textContent = 'Offline';
+        }
+      }
+
+      async function fetchLiveExchangeRates(manual = false) {
+        if (fxFetching) return;
+        fxFetching = true;
+        fxRefreshBtn.classList.add('spinning');
+
+        const endpoints = [
+          {
+            url: 'https://open.er-api.com/v6/latest/USD',
+            extract: (data) => (data && data.result === 'success' && data.rates) ? data.rates : null
+          },
+          {
+            url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
+            extract: (data) => {
+              if (!data || !data.usd || typeof data.usd !== 'object') return null;
+              const upper = {};
+              for (const [k, v] of Object.entries(data.usd)) {
+                upper[k.toUpperCase()] = v;
+              }
+              return upper;
+            }
+          }
+        ];
+
+        let updated = false;
+        for (const ep of endpoints) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 7000);
+            const resp = await fetch(ep.url, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            const ratesObj = ep.extract(json);
+            if (!ratesObj) continue;
+
+            let applied = 0;
+            for (const c of CURRENCIES) {
+              const v = ratesObj[c.code];
+              if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+                fxRates[c.code] = v;
+                applied++;
+              }
+            }
+            if (applied >= 5) {
+              fxRates.USD = 1;
+              fxUpdatedAt = Date.now();
+              fxSourceState = 'live';
+              saveCachedFxRates();
+              updated = true;
+              break;
+            }
+          } catch {
+            // Try fallback endpoint
+          }
+        }
+
+        fxFetching = false;
+        fxRefreshBtn.classList.remove('spinning');
+        updateFxStatusUI();
+        renderCurrency();
+        if (currencyPickerSheet.classList.contains('open')) {
+          renderCurrencyPickerList(fxSearchInput.value);
+        }
+        if (manual) {
+          showToast(updated ? 'Live exchange rates updated' : 'Offline — using saved rates');
+        }
+      }
+
+      function fitFxInputSize(inputEl, text) {
+        const len = (text || '').length;
+        inputEl.style.fontSize = len > 14 ? '1.12rem' : len > 10 ? '1.38rem' : '';
+      }
+
+      function renderCurrency({ skipActiveInputWrite = false } = {}) {
+        const fromInfo = CURRENCY_MAP.get(settings.fxFrom) || CURRENCIES[0];
+        const toInfo = CURRENCY_MAP.get(settings.fxTo) || CURRENCIES[1];
+        const { rate } = getPairRate(fromInfo.code, toInfo.code);
+
+        fxFromCode.textContent = fromInfo.code;
+        fxFromSym.textContent = fromInfo.symbol;
+        fxFromBtn.setAttribute('aria-label', `Source currency ${fromInfo.code}, ${fromInfo.name}`);
+
+        fxToCode.textContent = toInfo.code;
+        fxToSym.textContent = toInfo.symbol;
+        fxToBtn.setAttribute('aria-label', `Target currency ${toInfo.code}, ${toInfo.name}`);
+
+        fxFromCard.classList.toggle('is-active', fxActiveSide === 'from');
+        fxToCard.classList.toggle('is-active', fxActiveSide === 'to');
+
+        const activeInput = fxActiveSide === 'from' ? fxFromInput : fxToInput;
+        const otherInput = fxActiveSide === 'from' ? fxToInput : fxFromInput;
+        const activeInfo = fxActiveSide === 'from' ? fromInfo : toInfo;
+        const otherInfo = fxActiveSide === 'from' ? toInfo : fromInfo;
+        const activeHint = fxActiveSide === 'from' ? fxFromHint : fxToHint;
+        const otherHint = fxActiveSide === 'from' ? fxToHint : fxFromHint;
+
+        const rawDisplay = fxExpression || '0';
+        const formattedActive = formatWithCommas(rawDisplay);
+
+        if (!skipActiveInputWrite) {
+          activeInput.value = fxExpression === '' ? '' : formattedActive;
+        }
+        fitFxInputSize(activeInput, activeInput.value || '0');
+
+        let numericVal = 0;
+        let hasValidAmount = true;
+        if (fxExpression === '') {
+          numericVal = 0;
+        } else {
+          try {
+            const ev = evaluateExpression(rawDisplay);
+            if (ev !== null && Number.isFinite(ev)) numericVal = ev;
+            else hasValidAmount = false;
+          } catch {
+            hasValidAmount = false;
+          }
+        }
+
+        const hasMathOp = /[+−×÷^√%!()a-zπe]/i.test(rawDisplay);
+        if (hasMathOp && hasValidAmount) {
+          activeHint.textContent = `${activeInfo.name} (= ${formatWithCommas(formatNumber(numericVal))})`;
+        } else {
+          activeHint.textContent = activeInfo.name;
+        }
+
+        const conversionFactor = fxActiveSide === 'from' ? rate : (1 / rate);
+        if (hasValidAmount) {
+          const converted = numericVal * conversionFactor;
+          const formattedOther = formatCurrencyAmount(converted, otherInfo.code);
+          otherInput.value = formattedOther;
+          fitFxInputSize(otherInput, formattedOther);
+
+          const activePlain = formatNumber(numericVal).replace(/−/g, '-');
+          const otherPlain = formattedOther.replace(/,/g, '').replace(/−/g, '-');
+          if (fxActiveSide === 'from') {
+            fxLastFromPlain = activePlain;
+            fxLastToPlain = otherPlain;
+          } else {
+            fxLastToPlain = activePlain;
+            fxLastFromPlain = otherPlain;
+          }
+        } else {
+          otherInput.value = '…';
+        }
+
+        otherHint.textContent = otherInfo.name;
+        updateFxStatusUI();
+      }
+
+      function normalizeTypedFxString(raw) {
+        if (!raw) return '';
+        return raw
+          .replace(/,/g, '')
+          .replace(/\s+/g, '')
+          .replace(/-/g, '−')
+          .replace(/\*/g, '×')
+          .replace(/\//g, '÷')
+          .replace(/[^0-9.+−×÷()%]/g, '');
+      }
+
+      function activateFxSide(side, { focusInput = false, selectAll = false } = {}) {
+        if (fxActiveSide !== side) {
+          // Carry the visible value of the newly tapped card into fxExpression
+          fxActiveSide = side;
+          const carried = side === 'from' ? fxLastFromPlain : fxLastToPlain;
+          fxExpression = (carried && carried !== '0') ? carried.replace(/-/g, '−') : '0';
+          fxReplaceNext = true;
+          renderCurrency();
+        }
+        if (focusInput) {
+          const targetInput = side === 'from' ? fxFromInput : fxToInput;
+          if (document.activeElement !== targetInput) {
+            targetInput.focus();
+          }
+          if (selectAll) {
+            requestAnimationFrame(() => {
+              try {
+                targetInput.select();
+              } catch {
+                // Ignore selection errors on unsupported inputs
+              }
+            });
+          }
+        }
+      }
+
+      function syncKbdOpenClass() {
+        const ae = document.activeElement;
+        const isFxInput =
+          ae === fxFromInput ||
+          ae === fxToInput;
+        root.classList.toggle('fx-kbd-open', Boolean(currencyMode && isFxInput));
+      }
+
+      function wireFxInput(inputEl, cardEl, side) {
+        cardEl.addEventListener('click', (e) => {
+          if (e.target.closest('.fx-code-btn') || e.target.closest('.fx-copy-btn')) return;
+          activateFxSide(side, { focusInput: true, selectAll: fxReplaceNext });
+        });
+
+        inputEl.addEventListener('focus', () => {
+          const switching = fxActiveSide !== side;
+          if (switching) {
+            activateFxSide(side, { focusInput: false });
+          }
+          fxDirectTyping = true;
+          // Show clean unformatted editable number when focused
+          if (fxExpression === '0') {
+            inputEl.value = '';
+          } else {
+            inputEl.value = fxExpression.replace(/−/g, '-');
+            if (fxReplaceNext) {
+              requestAnimationFrame(() => {
+                try { inputEl.select(); } catch {}
+              });
+            }
+          }
+          syncKbdOpenClass();
+        });
+
+        inputEl.addEventListener('input', () => {
+          fxReplaceNext = false;
+          const cleaned = normalizeTypedFxString(inputEl.value);
+          fxExpression = cleaned;
+          renderCurrency({ skipActiveInputWrite: true });
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleFxEquals();
+            inputEl.blur();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            inputEl.blur();
+          }
+        });
+
+        inputEl.addEventListener('blur', () => {
+          fxDirectTyping = false;
+          if (!fxExpression) fxExpression = '0';
+          renderCurrency();
+          setTimeout(syncKbdOpenClass, 60);
+        });
+      }
+
+      wireFxInput(fxFromInput, fxFromCard, 'from');
+      wireFxInput(fxToInput, fxToCard, 'to');
+
+      function blurFxInputsIfFocused() {
+        if (document.activeElement === fxFromInput || document.activeElement === fxToInput) {
+          document.activeElement.blur();
+        }
+      }
+
+      function handleFxInsert(val) {
+        blurFxInputsIfFocused();
+        const isOp = OPERATORS.has(val) || val === '%' || val === '!';
+
+        if (fxReplaceNext) {
+          if (isOp) {
+            fxReplaceNext = false;
+          } else {
+            fxExpression = '';
+            fxReplaceNext = false;
+          }
+        }
+
+        const last = fxExpression.slice(-1);
+
+        if (val === ')') {
+          if (countOpenParens(fxExpression) <= 0) return;
+          if (!last || OPERATORS.has(last) || last === '(' || last === '√') return;
+        }
+
+        if (val === '%' || val === '!') {
+          if (!fxExpression || OPERATORS.has(last) || last === '(' || last === '√') return;
+        }
+
+        if (OPERATORS.has(val)) {
+          if (!fxExpression && val !== '−') return;
+          if ((last === '(' || last === '√') && val !== '−') return;
+          if (OPERATORS.has(last)) {
+            const prev = fxExpression.slice(-2, -1);
+            if (val === '−' && (last === '×' || last === '÷' || last === '^')) {
+              feedback('op');
+              fxExpression += val;
+              renderCurrency();
+              return;
+            }
+            if (last === '−' && (!prev || prev === '(' || prev === '√')) return;
+            if (last === '−' && (prev === '×' || prev === '÷' || prev === '^')) {
+              if (val === '−') return;
+              feedback('op');
+              fxExpression = fxExpression.slice(0, -2) + val;
+              renderCurrency();
+              return;
+            }
+            feedback('op');
+            fxExpression = fxExpression.slice(0, -1) + val;
+            renderCurrency();
+            return;
+          }
+        }
+
+        if (val === '.') {
+          const segments = fxExpression.split(/[+−×÷^√%!()a-zπ]/i);
+          const currentNum = segments[segments.length - 1];
+          if (currentNum.includes('.')) return;
+          if (!currentNum) val = '0.';
+        }
+
+        if (/^[0-9]$/.test(val)) {
+          const segments = fxExpression.split(/[+−×÷^√%!()a-zπ]/i);
+          const currentNum = segments[segments.length - 1];
+          if (currentNum === '0') {
+            if (val === '0') return;
+            feedback('num');
+            fxExpression = fxExpression.slice(0, -1) + val;
+            renderCurrency();
+            return;
+          }
+        }
+
+        feedback(isOp ? 'op' : 'num');
+        fxExpression += val;
+        renderCurrency();
+      }
+
+      function handleFxSmartParen() {
+        blurFxInputsIfFocused();
+        if (fxReplaceNext) {
+          fxExpression = '';
+          fxReplaceNext = false;
+        }
+        const open = countOpenParens(fxExpression);
+        const last = fxExpression.slice(-1);
+        const canClose = open > 0 && last && !OPERATORS.has(last) && last !== '(' && last !== '√';
+        handleFxInsert(canClose ? ')' : '(');
+      }
+
+      function handleFxBackspace() {
+        blurFxInputsIfFocused();
+        feedback('clear');
+        fxReplaceNext = false;
+        const fnMatch = fxExpression.match(/(sin|cos|tan|log|ln)\($/);
+        if (fnMatch) {
+          fxExpression = fxExpression.slice(0, -fnMatch[0].length);
+        } else {
+          fxExpression = fxExpression.slice(0, -1);
+        }
+        renderCurrency();
+      }
+
+      function handleFxClear() {
+        blurFxInputsIfFocused();
+        feedback('clear');
+        fxExpression = '';
+        fxReplaceNext = false;
+        renderCurrency();
+      }
+
+      function handleFxEquals() {
+        if (!fxExpression) return;
+        try {
+          const val = evaluateExpression(fxExpression);
+          if (val === null) return;
+          feedback('equals');
+          fxExpression = formatNumber(val);
+          fxReplaceNext = true;
+          renderCurrency();
+        } catch {
+          feedback('error');
+        }
+      }
+
+      function toggleCurrency(forceState) {
+        const open = typeof forceState === 'boolean' ? forceState : !currencyMode;
+        if (open === currencyMode) return;
+        currencyMode = open;
+
+        if (open) {
+          if (historyDrawer.classList.contains('open')) toggleHistory(false, true);
+          if (sciPanel.classList.contains('open')) {
+            sciToggle.setAttribute('aria-expanded', 'false');
+            sciPanel.classList.remove('open');
+          }
+
+          fxActiveSide = 'from';
+          if (expression) {
+            try {
+              const cur = evaluateExpression(expression);
+              if (cur !== null && Number.isFinite(cur) && cur !== 0) {
+                fxExpression = formatNumber(cur);
+                fxReplaceNext = true;
+              }
+            } catch {
+              // Keep existing fxExpression
+            }
+          }
+          if (!fxExpression) {
+            fxExpression = '1';
+            fxReplaceNext = true;
+          }
+
+          renderCurrency();
+          updateFxStatusUI();
+
+          if (Date.now() - fxUpdatedAt > FX_REFRESH_INTERVAL_MS) {
+            fetchLiveExchangeRates(false);
+          }
+        } else {
+          toggleCurrencyPicker(false);
+          blurFxInputsIfFocused();
+          root.classList.remove('fx-kbd-open');
+        }
+
+        currencyDrawer.classList.toggle('open', open);
+        currencyDrawer.setAttribute('aria-hidden', String(!open));
+        currencyBtn.classList.toggle('active', open);
+        if (displayCardEl) displayCardEl.classList.toggle('currency-open', open);
+      }
+
+      function renderCurrencyPickerList(query = '') {
+        fxCurrencyList.textContent = '';
+        const q = query.trim().toLowerCase();
+        const activeCode = fxPickerTarget === 'from' ? settings.fxFrom : settings.fxTo;
+        const baseCode = fxPickerTarget === 'from' ? settings.fxTo : settings.fxFrom;
+
+        const filtered = CURRENCIES.filter((c) =>
+          !q ||
+          c.code.toLowerCase().includes(q) ||
+          c.name.toLowerCase().includes(q) ||
+          c.symbol.toLowerCase().includes(q)
+        );
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'fx-empty';
+          empty.textContent = 'No matching currency';
+          fxCurrencyList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.className = 'fx-option';
+          if (c.code === activeCode) btn.classList.add('active');
+          btn.setAttribute('aria-label', `${c.code} ${c.name}`);
+
+          const left = document.createElement('div');
+          left.className = 'fx-opt-left';
+
+          const badge = document.createElement('span');
+          badge.className = 'fx-opt-badge';
+          badge.textContent = c.symbol;
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'fx-opt-text';
+
+          const codeEl = document.createElement('span');
+          codeEl.className = 'fx-opt-code';
+          codeEl.textContent = c.code;
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'fx-opt-name';
+          nameEl.textContent = c.name;
+
+          textWrap.appendChild(codeEl);
+          textWrap.appendChild(nameEl);
+          left.appendChild(badge);
+          left.appendChild(textWrap);
+
+          const rateEl = document.createElement('span');
+          rateEl.className = 'fx-opt-rate';
+          const perBase = getPairRate(baseCode, c.code).rate;
+          rateEl.textContent = `1 ${baseCode} = ${formatCurrencyAmount(perBase, c.code, true)}`;
+
+          btn.appendChild(left);
+          btn.appendChild(rateEl);
+
+          btn.addEventListener('click', () => {
+            feedback('ui');
+            if (fxPickerTarget === 'from') {
+              if (c.code === settings.fxTo) {
+                settings.fxTo = settings.fxFrom;
+              }
+              settings.fxFrom = c.code;
+            } else {
+              if (c.code === settings.fxFrom) {
+                settings.fxFrom = settings.fxTo;
+              }
+              settings.fxTo = c.code;
+            }
+            saveState();
+            renderCurrency();
+            toggleCurrencyPicker(false);
+          });
+
+          fxCurrencyList.appendChild(btn);
+        });
+      }
+
+      function toggleCurrencyPicker(forceState, target = 'from') {
+        const open = typeof forceState === 'boolean'
+          ? forceState
+          : !currencyPickerSheet.classList.contains('open');
+
+        if (open) {
+          blurFxInputsIfFocused();
+          fxPickerTarget = target;
+          pickerTitle.textContent = target === 'from' ? 'Convert From' : 'Convert To';
+          fxSearchInput.value = '';
+          renderCurrencyPickerList('');
+          if (settingsSheet.classList.contains('open')) toggleSettings(false);
+        } else {
+          fxSearchInput.blur();
+        }
+
+        currencyPickerSheet.classList.toggle('open', open);
+        currencyPickerSheet.setAttribute('aria-hidden', String(!open));
+        sheetScrim.classList.toggle(
+          'open',
+          open || settingsSheet.classList.contains('open')
+        );
+      }
+
+      currencyBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleCurrency();
+      });
+
+      closeCurrencyBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleCurrency(false);
+      });
+
+      fxRefreshBtn.addEventListener('click', () => {
+        feedback('ui');
+        fetchLiveExchangeRates(true);
+      });
+
+      fxFromBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        feedback('ui');
+        toggleCurrencyPicker(true, 'from');
+      });
+
+      fxToBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        feedback('ui');
+        toggleCurrencyPicker(true, 'to');
+      });
+
+      closePickerBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleCurrencyPicker(false);
+      });
+
+      fxSearchInput.addEventListener('input', () => {
+        renderCurrencyPickerList(fxSearchInput.value);
+      });
+
+      fxSwapBtn.addEventListener('click', () => {
+        feedback('op');
+        const tmp = settings.fxFrom;
+        settings.fxFrom = settings.fxTo;
+        settings.fxTo = tmp;
+        fxSwapBtn.classList.toggle('flipped');
+        saveState();
+        renderCurrency();
+      });
+
+      function copyFxSide(side) {
+        const plain = side === 'from' ? fxLastFromPlain : fxLastToPlain;
+        const code = side === 'from' ? settings.fxFrom : settings.fxTo;
+        const textToCopy = plain || '0';
+        const onCopied = () => {
+          feedback('ui');
+          showToast(`Copied ${formatWithCommas(textToCopy)} ${code}`);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(onCopied).catch(() => {
+            fallbackCopy(textToCopy, onCopied);
+          });
+        } else {
+          fallbackCopy(textToCopy, onCopied);
+        }
+      }
+
+      fxCopyFromBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyFxSide('from');
+      });
+
+      fxCopyToBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyFxSide('to');
+      });
+
+      loadCachedFxRates();
+
+      // =========================================
+      // HISTORY DRAWER (SAFE DOM + SWIPE LEFT TO DELETE)
+      // =========================================
+      function createTrashIconSvg() {
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        const paths = [
+          'M3 6h18',
+          'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+          'M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6',
+          'M10 11v6',
+          'M14 11v6'
+        ];
+        paths.forEach((d) => {
+          const p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', d);
+          svg.appendChild(p);
+        });
+        return svg;
+      }
+
+      function attachHistorySwipe(row, btn, item) {
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let startTime = 0;
+        let currentDx = 0;
+        let lock = null; // 'h' | 'v' | null
+        let suppressClick = false;
+        let deleting = false;
+
+        function commitDelete() {
+          if (deleting) return;
+          deleting = true;
+          feedback('clear');
+
+          const idx = history.indexOf(item);
+          if (idx !== -1) {
+            history.splice(idx, 1);
+            saveState();
+          }
+
+          const rowHeight = row.getBoundingClientRect().height;
+          row.style.height = `${rowHeight}px`;
+          btn.classList.remove('is-swiping');
+          btn.classList.add('is-deleting');
+          btn.style.transform = 'translate3d(-110%, 0, 0)';
+          btn.style.opacity = '0';
+
+          const listGap = parseFloat(getComputedStyle(historyListEl).rowGap) || 8;
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              row.style.height = '0px';
+              row.style.opacity = '0';
+              if (row.nextElementSibling) {
+                row.style.marginBottom = `-${listGap}px`;
+              } else if (row.previousElementSibling) {
+                row.style.marginTop = `-${listGap}px`;
+              }
+              setTimeout(() => {
+                row.remove();
+                if (history.length === 0) {
+                  renderHistory();
+                }
+              }, 220);
+            }, 120);
+          });
+        }
+
+        function resetPosition() {
+          btn.classList.remove('is-swiping');
+          row.classList.remove('is-ready');
+          btn.style.transform = '';
+          currentDx = 0;
+        }
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (deleting) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          startTime = performance.now();
+          currentDx = 0;
+          lock = null;
+          suppressClick = false;
+        });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (deleting || pointerId === null || e.pointerId !== pointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          if (lock === null) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            if (Math.abs(dy) > Math.abs(dx)) {
+              lock = 'v';
+              return;
+            }
+            if (dx >= 0) return;
+            lock = 'h';
+            suppressClick = true;
+            btn.classList.add('is-swiping');
+            try { btn.setPointerCapture(pointerId); } catch {}
+          }
+
+          if (lock !== 'h') return;
+
+          currentDx = Math.min(0, dx);
+          btn.style.transform = `translate3d(${currentDx}px, 0, 0)`;
+
+          const threshold = Math.min(104, row.getBoundingClientRect().width * 0.34);
+          row.classList.toggle('is-ready', -currentDx >= threshold);
+        });
+
+        function finishSwipe(cancelled) {
+          if (pointerId === null) return;
+          const pid = pointerId;
+          pointerId = null;
+          try {
+            if (btn.hasPointerCapture(pid)) btn.releasePointerCapture(pid);
+          } catch {}
+
+          if (lock !== 'h') {
+            lock = null;
+            return;
+          }
+
+          const elapsed = Math.max(1, performance.now() - startTime);
+          const velocity = -currentDx / elapsed; // px per ms
+          const threshold = Math.min(104, row.getBoundingClientRect().width * 0.34);
+          const shouldDelete = !cancelled && (-currentDx >= threshold || (velocity > 0.55 && -currentDx > 36));
+
+          lock = null;
+          if (shouldDelete) {
+            commitDelete();
+          } else {
+            resetPosition();
+          }
+
+          setTimeout(() => { suppressClick = false; }, 120);
+        }
+
+        btn.addEventListener('pointerup', (e) => {
+          if (pointerId !== null && e.pointerId !== pointerId) return;
+          finishSwipe(false);
+        });
+
+        btn.addEventListener('pointercancel', (e) => {
+          if (pointerId !== null && e.pointerId !== pointerId) return;
+          finishSwipe(true);
+        });
+
+        btn.addEventListener('click', (e) => {
+          if (suppressClick || deleting) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+      }
+
       function renderHistory() {
         historyListEl.textContent = '';
         if (history.length === 0) {
@@ -2864,9 +4841,20 @@
           const dispExpr = formatWithCommas(item.expr);
           const dispRes = formatWithCommas(item.res);
 
+          const row = document.createElement('div');
+          row.className = 'history-swipe-row';
+
+          const delBg = document.createElement('div');
+          delBg.className = 'history-delete-bg';
+          delBg.setAttribute('aria-hidden', 'true');
+          const delLabel = document.createElement('span');
+          delLabel.textContent = 'Delete';
+          delBg.appendChild(delLabel);
+          delBg.appendChild(createTrashIconSvg());
+
           const btn = document.createElement('button');
           btn.className = 'history-item';
-          btn.setAttribute('aria-label', `${dispExpr} equals ${dispRes}`);
+          btn.setAttribute('aria-label', `${dispExpr} equals ${dispRes}. Swipe left to delete`);
 
           const exprSpan = document.createElement('span');
           exprSpan.className = 'history-expr';
@@ -2879,6 +4867,8 @@
           btn.appendChild(exprSpan);
           btn.appendChild(resSpan);
 
+          attachHistorySwipe(row, btn, item);
+
           btn.addEventListener('click', () => {
             feedback('ui');
             expression = item.res.replace(/,/g, '');
@@ -2888,7 +4878,10 @@
             renderDisplay({ promote: true });
             toggleHistory(false);
           });
-          historyListEl.appendChild(btn);
+
+          row.appendChild(delBg);
+          row.appendChild(btn);
+          historyListEl.appendChild(row);
         });
       }
 
@@ -2948,7 +4941,8 @@
       });
       sheetScrim.addEventListener('click', () => {
         feedback('ui');
-        toggleSettings(false);
+        if (currencyPickerSheet.classList.contains('open')) toggleCurrencyPicker(false);
+        if (settingsSheet.classList.contains('open')) toggleSettings(false);
       });
 
       function syncSettingsUI() {
@@ -3002,16 +4996,114 @@
       });
 
       // =========================================
+      // GITHUB APP RELEASE & UPDATE CHECKER
+      // =========================================
+      const APP_VERSION = 'v1.8.0';
+      const GITHUB_REPO = 'ur-beluga/M3-';
+      const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
+      const GITHUB_API_LATEST = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+      let checkingRelease = false;
+
+      function parseSemver(tag) {
+        const clean = String(tag || '').trim().replace(/^v/i, '');
+        return clean.split('.').map((n) => parseInt(n, 10) || 0);
+      }
+
+      function compareSemver(a, b) {
+        const pa = parseSemver(a);
+        const pb = parseSemver(b);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const da = pa[i] || 0;
+          const db = pb[i] || 0;
+          if (da > db) return 1;
+          if (da < db) return -1;
+        }
+        return 0;
+      }
+
+      async function checkGitHubRelease(manual = true) {
+        if (checkingRelease) return;
+        checkingRelease = true;
+        checkUpdateBtn.classList.add('checking');
+        checkUpdateLabel.textContent = 'Checking...';
+        ghReleaseStatus.textContent = 'Checking GitHub Releases...';
+
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 7000);
+          const resp = await fetch(GITHUB_API_LATEST, {
+            headers: { Accept: 'application/vnd.github+json' },
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const latestTag = (data && typeof data.tag_name === 'string' && data.tag_name.trim()) || '';
+          const releasePage = (data && typeof data.html_url === 'string' && data.html_url) || GITHUB_RELEASES_URL;
+          const apkAsset = Array.isArray(data && data.assets)
+            ? data.assets.find((a) => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk') && a.browser_download_url)
+            : null;
+
+          if (!latestTag) throw new Error('No release tag');
+
+          const cmp = compareSemver(latestTag, APP_VERSION);
+          if (cmp > 0) {
+            ghReleaseStatus.textContent = `New release ${latestTag} available`;
+            ghVersionBadge.textContent = `${APP_VERSION} -> ${latestTag}`;
+            ghVersionBadge.classList.add('has-update');
+            openReleasesBtn.href = apkAsset ? apkAsset.browser_download_url : releasePage;
+            openReleasesLabel.textContent = apkAsset ? `Download ${latestTag}` : `Get ${latestTag}`;
+            if (manual) showToast(`Update available: ${latestTag}`);
+          } else {
+            ghReleaseStatus.textContent = `Up to date (GitHub: ${latestTag})`;
+            ghVersionBadge.textContent = APP_VERSION;
+            ghVersionBadge.classList.remove('has-update');
+            openReleasesBtn.href = releasePage;
+            openReleasesLabel.textContent = 'View Release';
+            if (manual) showToast(`Up to date (${APP_VERSION})`);
+          }
+        } catch {
+          ghReleaseStatus.textContent = 'Unable to reach GitHub right now';
+          openReleasesBtn.href = GITHUB_RELEASES_URL;
+          openReleasesLabel.textContent = 'Latest Release';
+          if (manual) showToast('Could not check GitHub Releases');
+        } finally {
+          checkingRelease = false;
+          checkUpdateBtn.classList.remove('checking');
+          checkUpdateLabel.textContent = 'Check Update';
+        }
+      }
+
+      checkUpdateBtn.addEventListener('click', () => {
+        feedback('ui');
+        checkGitHubRelease(true);
+      });
+
+      openReleasesBtn.addEventListener('click', () => {
+        feedback('ui');
+      });
+
+      ghRepoLink.addEventListener('click', () => {
+        feedback('ui');
+      });
+
+      // =========================================
       // ANDROID HARDWARE BACK BUTTON (@capacitor/app)
       // =========================================
       try {
         const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (CapApp && typeof CapApp.addListener === 'function') {
           CapApp.addListener('backButton', () => {
-            if (settingsSheet.classList.contains('open')) {
+            if (currencyPickerSheet.classList.contains('open')) {
+              toggleCurrencyPicker(false);
+            } else if (settingsSheet.classList.contains('open')) {
               toggleSettings(false);
             } else if (historyDrawer.classList.contains('open')) {
               toggleHistory(false);
+            } else if (currencyMode) {
+              toggleCurrency(false);
             } else {
               CapApp.exitApp();
             }
@@ -3242,6 +5334,11 @@
         if (e.metaKey || e.ctrlKey || e.altKey) return;
 
         if (e.key === 'Escape') {
+          if (currencyPickerSheet.classList.contains('open')) {
+            e.preventDefault();
+            toggleCurrencyPicker(false);
+            return;
+          }
           if (settingsSheet.classList.contains('open')) {
             e.preventDefault();
             toggleSettings(false);
@@ -3252,9 +5349,16 @@
             toggleHistory(false);
             return;
           }
+          if (currencyMode) {
+            e.preventDefault();
+            toggleCurrency(false);
+            return;
+          }
         }
 
-        if (settingsSheet.classList.contains('open')) return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (settingsSheet.classList.contains('open') || currencyPickerSheet.classList.contains('open')) return;
 
         const k = e.key;
         if (/^[0-9.]$/.test(k)) {
@@ -3304,6 +5408,8 @@
       syncSettingsUI();
       renderHistory();
       renderDisplay();
+      updateFxStatusUI();
+      renderCurrency();
     })();
   </script>
 </body>

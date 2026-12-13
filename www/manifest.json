@@ -4,7 +4,7 @@
   "lang": "en",
   "name": "Expressive Calculator",
   "short_name": "Calculator",
-  "description": "Material 3 Expressive Calculator with spring animations, custom themes, and keyboard sounds.",
+  "description": "Material 3 Expressive Calculator with live currency exchange, spring animations, custom themes, and Gboard key sounds.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

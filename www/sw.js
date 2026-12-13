@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expressive-calc-v2';
+const CACHE_NAME = 'expressive-calc-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,9 +30,24 @@ function isCacheable(response) {
   return response && (response.status === 200 || response.type === 'opaque');
 }
 
+function isLiveApiRequest(url) {
+  return (
+    url.hostname === 'open.er-api.com' ||
+    url.hostname === 'api.github.com' ||
+    url.pathname.includes('currency-api')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Never serve stale SW cache for live exchange rates or GitHub release checks
+  if (isLiveApiRequest(url)) {
+    return;
+  }
 
   const isNavigation = request.mode === 'navigate';
 
@@ -54,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets & cross-origin fonts (no HTML fallback)
+  // Cache-first for static assets & bundled fonts
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
