@@ -257,7 +257,7 @@ jobs:
 
           NOTES="## Expressive Calculator ${TAG}
 
-          - **Animated Opening Intro & Custom App Icon:** Zero-delay native Android `AnimatedVectorDrawable` opening intro running from frame 0 while WebView loads in parallel (eliminates cold-start black screen delay), with Settings toggle and Replay button
+          - **Animated Opening Intro & Custom App Icon:** Zero-delay native Android AnimatedVectorDrawable opening intro running from frame 0 while WebView loads in parallel (eliminates cold-start black screen delay), with Settings toggle and Replay button
           - **Live Exchange Rate Converter:** Emoji-free two-way currency converter covering 22 currencies (USD, BDT, EUR, GBP, INR, SAR, AED, and more) with live rate fetching, offline caching, soft tonal active-card elevation, and direct custom number typing
           - **Swipe-Left History Delete:** Swipe any individual calculation card left in History to delete it with smooth row collapse and Gboard sound feedback, alongside instant full-history clear
           - **In-App GitHub Releases Section:** Check for updates and jump straight to the latest APK release directly from Settings
