@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release version tag (e.g. v1.6.1). Leave empty to only build artifact.'
+        description: 'Release version tag (e.g. v1.7.0). Leave empty to only build artifact.'
         type: string
         required: false
-        default: 'v1.6.1'
+        default: 'v1.7.0'
 
 permissions:
   contents: write

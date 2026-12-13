@@ -1346,7 +1346,7 @@
     /* =========================================
        DESKTOP CARD LAYOUT (PHONES STAY FULL-SCREEN BY DEFAULT)
        ========================================= */
-    @media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+    @media (min-width: 640px) and (min-height: 541px) and (hover: hover) and (pointer: fine) {
       body {
         position: relative;
         display: grid;
@@ -1377,6 +1377,266 @@
       .key {
         height: 72px;
         font-size: 1.82rem;
+      }
+    }
+
+    /* =========================================
+       LANDSCAPE MOBILE LAYOUT (TWO-PANE, ZERO CLIPPING)
+       ========================================= */
+    @media (orientation: landscape) and (max-height: 540px) {
+      :root {
+        --disp-scale: 0.76;
+        --radius-num-pressed: 14px;
+        --radius-op: 18px;
+        --radius-op-pressed: 10px;
+        --radius-equals: 20px;
+        --radius-equals-pressed: 11px;
+      }
+
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      body {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        padding: 0;
+        display: block;
+        background-color: var(--surface);
+        background-image: none;
+      }
+
+      .calculator {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        display: grid;
+        /* Left: Display + History + DEG | Right: 2 scientific cols + 4 main keypad cols */
+        grid-template-columns: minmax(215px, 40%) minmax(0, 2fr) minmax(0, 4fr);
+        grid-template-rows: minmax(0, 1fr);
+        column-gap: clamp(6px, 1.4vw, 12px);
+        row-gap: 0;
+        padding-top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + clamp(6px, 2dvh, 10px));
+        padding-right: calc(var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) + clamp(10px, 2vw, 16px));
+        padding-bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + clamp(6px, 2dvh, 10px));
+        padding-left: calc(var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) + clamp(10px, 2vw, 16px));
+      }
+
+      .display-card {
+        grid-column: 1;
+        grid-row: 1;
+        height: 100%;
+        min-height: 0;
+        padding: clamp(10px, 2.8dvh, 14px) clamp(12px, 2vw, 16px);
+        border-radius: clamp(20px, 6dvh, 28px);
+        gap: clamp(4px, 1.4dvh, 8px);
+      }
+
+      .top-bar {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .top-bar-group {
+        gap: 6px;
+      }
+
+      .icon-btn {
+        width: clamp(32px, 9.2dvh, 38px);
+        height: clamp(32px, 9.2dvh, 38px);
+      }
+
+      .icon-btn svg {
+        width: clamp(15px, 4.4dvh, 18px);
+        height: clamp(15px, 4.4dvh, 18px);
+      }
+
+      .status-chip {
+        padding: clamp(4px, 1.2dvh, 6px) clamp(8px, 1.4vw, 11px);
+        font-size: clamp(0.66rem, 2.6dvh, 0.74rem);
+      }
+
+      .display-screen {
+        min-height: 0;
+        padding-top: 2px;
+      }
+
+      .prev-expression {
+        font-size: clamp(0.75rem, 3.2dvh, 0.9rem);
+        min-height: clamp(16px, 4.4dvh, 22px);
+      }
+
+      .expression-display {
+        line-height: 1.12;
+      }
+
+      .live-preview {
+        font-size: clamp(1rem, 4.4dvh, 1.32rem);
+        min-height: clamp(20px, 5.6dvh, 28px);
+        margin-top: 0;
+      }
+
+      /* History drawer stays cleanly inside left display card */
+      .history-drawer {
+        border-radius: clamp(20px, 6dvh, 28px);
+        padding: clamp(10px, 2.8dvh, 14px) clamp(12px, 2vw, 16px);
+      }
+
+      .history-header {
+        margin-bottom: clamp(6px, 1.8dvh, 10px);
+        flex-shrink: 0;
+      }
+
+      .history-list {
+        min-height: 0;
+        gap: 6px;
+      }
+
+      .history-item {
+        padding: 8px 12px;
+        border-radius: 14px;
+      }
+
+      /* Hide portrait Scientific drawer toggle; show all 10 scientific keys permanently */
+      .sci-toggle-row {
+        display: none;
+      }
+
+      .sci-panel-wrapper,
+      .sci-panel-wrapper.open {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        height: 100%;
+        min-height: 0;
+        opacity: 1;
+        transform: none;
+        margin: 0;
+        pointer-events: auto;
+      }
+
+      .sci-panel-inner {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        overflow: visible;
+        display: flex;
+      }
+
+      .sci-grid {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        gap: clamp(5px, 1.7dvh, 9px);
+      }
+
+      .sci-btn {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-radius: clamp(12px, 3.6dvh, 18px);
+        font-size: clamp(0.82rem, 3.6dvh, 1.02rem);
+      }
+
+      /* Right-side main keypad aligned row-for-row with scientific keys */
+      .keypad {
+        grid-column: 3;
+        grid-row: 1;
+        height: 100%;
+        min-height: 0;
+        padding-top: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        gap: clamp(5px, 1.7dvh, 9px);
+      }
+
+      .key {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        font-size: clamp(1.18rem, 4.9dvh, 1.62rem);
+      }
+
+      .key-fn {
+        border-radius: clamp(14px, 4.2dvh, 22px);
+        font-size: clamp(1.02rem, 4.2dvh, 1.32rem);
+      }
+
+      .key-clear {
+        border-radius: clamp(14px, 4.5dvh, 22px) clamp(14px, 4.5dvh, 22px) clamp(14px, 4.5dvh, 22px) 10px;
+        font-size: clamp(0.96rem, 3.9dvh, 1.24rem);
+      }
+
+      .key-op {
+        font-size: clamp(1.3rem, 5.4dvh, 1.78rem);
+      }
+
+      .key-equals {
+        font-size: clamp(1.36rem, 5.6dvh, 1.84rem);
+      }
+
+      .key svg {
+        width: clamp(18px, 5.2dvh, 22px);
+        height: clamp(18px, 5.2dvh, 22px);
+      }
+
+      .toast {
+        top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 10px);
+      }
+
+      /* Settings sheet: centered, compact, and scrollable so nothing clips in landscape */
+      .settings-sheet {
+        left: 50%;
+        right: auto;
+        width: min(460px, calc(100% - var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) - var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) - 24px));
+        max-height: calc(100dvh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 12px);
+        border-radius: 28px 28px 0 0;
+        padding: 10px 18px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 14px);
+        transform: translate3d(-50%, 106%, 0);
+      }
+
+      .settings-sheet.open {
+        transform: translate3d(-50%, 0, 0);
+      }
+
+      .sheet-handle {
+        margin-bottom: 8px;
+      }
+
+      .sheet-header {
+        margin-bottom: 10px;
+      }
+
+      .sheet-title {
+        font-size: 1.14rem;
+      }
+
+      .sheet-body {
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .setting-card {
+        padding: 10px 14px;
+        border-radius: 20px;
+        gap: 8px;
+      }
+
+      .color-option {
+        padding: 8px 4px;
+        gap: 5px;
+        border-radius: 16px;
       }
     }
 
@@ -2217,10 +2477,11 @@
         const prevRaw = renderedText;
 
         const len = displayText.length;
-        if (len <= 9) displayEl.style.fontSize = '3.25rem';
-        else if (len <= 13) displayEl.style.fontSize = '2.5rem';
-        else if (len <= 18) displayEl.style.fontSize = '1.96rem';
-        else displayEl.style.fontSize = '1.56rem';
+        let baseRem = 1.56;
+        if (len <= 9) baseRem = 3.25;
+        else if (len <= 13) baseRem = 2.5;
+        else if (len <= 18) baseRem = 1.96;
+        displayEl.style.fontSize = `calc(${baseRem}rem * var(--disp-scale, 1))`;
 
         const isPureAppend =
           animateLast &&
@@ -2508,6 +2769,8 @@
         justEvaluated = false;
         prevExprEl.classList.remove('visible');
         prevExprEl.textContent = '';
+        livePreviewEl.classList.remove('visible');
+        livePreviewEl.textContent = '';
         renderDisplay({ clearPulse: true });
       }
 
@@ -2863,12 +3126,97 @@
         btn.addEventListener('click', () => handleInsert(btn.dataset.insert));
       });
 
+      // =========================================
+      // LONG-PRESS BACKSPACE (500ms -> FULL AC CLEAR)
+      // =========================================
+      const BACKSPACE_LONG_PRESS_MS = 500;
+      const backspaceBtn = keypadEl.querySelector('[data-action="backspace"]');
+      let backspaceLongPressTimer = null;
+      let backspaceLongPressPointerId = null;
+      let suppressNextBackspaceClick = false;
+      let suppressResetTimer = null;
+
+      function cancelBackspaceLongPress() {
+        if (backspaceLongPressTimer !== null) {
+          clearTimeout(backspaceLongPressTimer);
+          backspaceLongPressTimer = null;
+        }
+        backspaceLongPressPointerId = null;
+      }
+
+      if (backspaceBtn) {
+        backspaceBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        backspaceBtn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          cancelBackspaceLongPress();
+          clearTimeout(suppressResetTimer);
+          suppressNextBackspaceClick = false;
+          backspaceLongPressPointerId = e.pointerId;
+
+          backspaceLongPressTimer = setTimeout(() => {
+            backspaceLongPressTimer = null;
+            suppressNextBackspaceClick = true;
+            handleClear();
+          }, BACKSPACE_LONG_PRESS_MS);
+        });
+
+        backspaceBtn.addEventListener('pointermove', (e) => {
+          if (backspaceLongPressTimer === null) return;
+          if (backspaceLongPressPointerId !== null && e.pointerId !== backspaceLongPressPointerId) return;
+          const rect = backspaceBtn.getBoundingClientRect();
+          const outside =
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom;
+          if (outside) {
+            cancelBackspaceLongPress();
+            if (backspaceBtn.classList.contains('is-pressed')) {
+              endKeyPress(backspaceBtn, false);
+            }
+          }
+        });
+
+        function scheduleSuppressReset() {
+          if (!suppressNextBackspaceClick) return;
+          clearTimeout(suppressResetTimer);
+          suppressResetTimer = setTimeout(() => {
+            suppressNextBackspaceClick = false;
+          }, 400);
+        }
+
+        backspaceBtn.addEventListener('pointerup', (e) => {
+          if (backspaceLongPressPointerId !== null && e.pointerId !== backspaceLongPressPointerId) return;
+          cancelBackspaceLongPress();
+          scheduleSuppressReset();
+        });
+
+        backspaceBtn.addEventListener('pointerleave', (e) => {
+          if (backspaceLongPressPointerId !== null && e.pointerId !== backspaceLongPressPointerId) return;
+          cancelBackspaceLongPress();
+          scheduleSuppressReset();
+        });
+
+        backspaceBtn.addEventListener('pointercancel', (e) => {
+          if (backspaceLongPressPointerId !== null && e.pointerId !== backspaceLongPressPointerId) return;
+          cancelBackspaceLongPress();
+          scheduleSuppressReset();
+        });
+      }
+
       document.querySelectorAll('[data-action]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const action = btn.dataset.action;
           if (action === 'clear') handleClear();
-          else if (action === 'backspace') handleBackspace();
-          else if (action === 'equals') handleEquals();
+          else if (action === 'backspace') {
+            if (suppressNextBackspaceClick) {
+              suppressNextBackspaceClick = false;
+              clearTimeout(suppressResetTimer);
+              return;
+            }
+            handleBackspace();
+          } else if (action === 'equals') handleEquals();
           else if (action === 'paren') handleSmartParen();
         });
       });
