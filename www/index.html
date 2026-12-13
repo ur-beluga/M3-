@@ -31,6 +31,14 @@
         };
         var meta = document.getElementById('metaThemeColor');
         if (meta && bgMap[t]) meta.setAttribute('content', bgMap[t][m]);
+        if (s.introEnabled === false) {
+          document.documentElement.setAttribute('data-intro', 'off');
+        }
+      } catch (e) {}
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.setAttribute('data-intro', 'off');
+        }
       } catch (e) {}
     })();
   </script>
@@ -377,6 +385,215 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+    }
+
+
+    /* =========================================
+       MATERIAL 3 EXPRESSIVE OPENING INTRO ANIMATION
+       ========================================= */
+    html[data-intro="off"] .intro-splash {
+      display: none !important;
+    }
+
+    .intro-splash {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: #1e2224;
+      border-radius: inherit;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 0.34s var(--ease-out-expo),
+        visibility 0.34s linear;
+    }
+
+    .intro-splash.is-leaving {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-splash.is-done {
+      display: none;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-stage {
+      position: relative;
+      width: min(44vw, 44dvh, 178px);
+      height: min(44vw, 44dvh, 178px);
+      display: grid;
+      place-items: center;
+      will-change: transform, opacity;
+      transition: transform 0.36s var(--ease-out-expo), opacity 0.28s ease;
+    }
+
+    .intro-splash.is-leaving .intro-stage {
+      transform: scale(1.16);
+      opacity: 0;
+    }
+
+    .intro-halo {
+      position: absolute;
+      inset: 6%;
+      border-radius: 34%;
+      border: 2.5px solid rgba(213, 222, 226, 0.36);
+      opacity: 0;
+      transform: scale(0.86);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .intro-splash.is-playing .intro-halo {
+      animation: introHaloPulse 0.52s var(--ease-out-expo) 0.60s both;
+    }
+
+    .intro-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.38));
+    }
+
+    .intro-squircle,
+    .intro-plus,
+    .intro-minus,
+    .intro-mul,
+    .intro-eq-wrap,
+    .intro-eq-press,
+    .intro-eq-top,
+    .intro-eq-bot {
+      transform-box: fill-box;
+      transform-origin: center;
+      will-change: transform, opacity;
+    }
+
+    /* Initial hidden states before animation starts */
+    .intro-squircle { opacity: 0; transform: scale(0.56) rotate(-9deg); }
+    .intro-plus     { opacity: 0; transform: scale(0.35) rotate(-45deg); }
+    .intro-minus    { opacity: 0; transform: scaleX(0.15) scaleY(0.75); }
+    .intro-mul      { opacity: 0; transform: scale(0.35) rotate(45deg); }
+    .intro-eq-wrap  { opacity: 0; transform: scale(0.38); }
+    .intro-eq-top   { opacity: 0; transform: translateY(10px) scaleX(0.45); }
+    .intro-eq-bot   { opacity: 0; transform: translateY(-10px) scaleX(0.45); }
+
+    /* Choreographed Material 3 Expressive Spring Sequence */
+    .intro-splash.is-playing .intro-squircle {
+      animation: introSquircleIn 0.44s var(--spring-expressive) 0.02s both;
+    }
+
+    .intro-splash.is-playing .intro-plus {
+      animation: introPlusIn 0.38s var(--spring-expressive) 0.14s both;
+    }
+
+    .intro-splash.is-playing .intro-minus {
+      animation: introMinusIn 0.34s var(--spring-snappy) 0.20s both;
+    }
+
+    .intro-splash.is-playing .intro-mul {
+      animation: introMulIn 0.38s var(--spring-expressive) 0.25s both;
+    }
+
+    .intro-splash.is-playing .intro-eq-wrap {
+      animation: introEqIn 0.36s var(--spring-expressive) 0.30s both;
+    }
+
+    .intro-splash.is-playing .intro-eq-press {
+      animation: introEqPress 0.28s var(--spring-expressive) 0.60s both;
+    }
+
+    .intro-splash.is-playing .intro-eq-top {
+      animation: introEqBarTop 0.32s var(--spring-snappy) 0.39s both;
+    }
+
+    .intro-splash.is-playing .intro-eq-bot {
+      animation: introEqBarBot 0.32s var(--spring-snappy) 0.42s both;
+    }
+
+    @keyframes introSquircleIn {
+      0%   { opacity: 0; transform: scale(0.56) rotate(-9deg); }
+      35%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes introPlusIn {
+      0%   { opacity: 0; transform: scale(0.35) rotate(-45deg); }
+      40%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes introMinusIn {
+      0%   { opacity: 0; transform: scaleX(0.15) scaleY(0.75); }
+      40%  { opacity: 1; }
+      100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+    }
+
+    @keyframes introMulIn {
+      0%   { opacity: 0; transform: scale(0.35) rotate(45deg); }
+      40%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes introEqIn {
+      0%   { opacity: 0; transform: scale(0.38); }
+      45%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes introEqPress {
+      0%   { transform: scale(1); }
+      38%  { transform: scale(0.84); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes introEqBarTop {
+      0%   { opacity: 0; transform: translateY(10px) scaleX(0.45); }
+      45%  { opacity: 1; }
+      100% { opacity: 1; transform: translateY(0) scaleX(1); }
+    }
+
+    @keyframes introEqBarBot {
+      0%   { opacity: 0; transform: translateY(-10px) scaleX(0.45); }
+      45%  { opacity: 1; }
+      100% { opacity: 1; transform: translateY(0) scaleX(1); }
+    }
+
+    @keyframes introHaloPulse {
+      0%   { opacity: 0; transform: scale(0.86); }
+      28%  { opacity: 0.72; }
+      100% { opacity: 0; transform: scale(1.26); }
+    }
+
+    /* Compact Replay pill inside Settings row */
+    .setting-row-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .replay-pill-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.34s var(--spring-expressive);
+    }
+
+    .replay-pill-btn:active {
+      transform: scale(0.9);
     }
 
     /* =========================================
@@ -2481,6 +2698,36 @@
 </head>
 <body>
   <main class="calculator" role="application" aria-label="Material 3 Expressive Calculator">
+    <!-- Material 3 Expressive Opening Intro Overlay -->
+    <div class="intro-splash" id="introSplash" role="presentation" aria-hidden="true">
+      <div class="intro-stage">
+        <div class="intro-halo" aria-hidden="true"></div>
+        <svg class="intro-svg" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect class="intro-squircle" x="64" y="64" width="384" height="384" rx="132" fill="#d5dee2" />
+          <g class="intro-plus">
+            <rect x="124.5" y="161.5" width="106" height="32" rx="16" fill="#1e2224" />
+            <rect x="161.5" y="124.5" width="32" height="106" rx="16" fill="#1e2224" />
+          </g>
+          <g class="intro-minus">
+            <rect x="280.5" y="161.5" width="106" height="32" rx="16" fill="#1e2224" />
+          </g>
+          <g class="intro-mul">
+            <g transform="translate(177.5 333.5) rotate(45)">
+              <rect x="-53" y="-16" width="106" height="32" rx="16" fill="#1e2224" />
+              <rect x="-16" y="-53" width="32" height="106" rx="16" fill="#1e2224" />
+            </g>
+          </g>
+          <g class="intro-eq-wrap">
+            <g class="intro-eq-press">
+              <circle cx="330.5" cy="330.5" r="75" fill="#3d474c" />
+              <rect class="intro-eq-top" x="285.5" y="295" width="90" height="25" rx="12.5" fill="#d5dee2" />
+              <rect class="intro-eq-bot" x="285.5" y="342" width="90" height="25" rx="12.5" fill="#d5dee2" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
     <!-- Floating Copy / Feedback Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
 
@@ -2755,9 +3002,9 @@
           </div>
         </div>
 
-        <!-- Gboard Sound Card -->
+        <!-- Sound & Launch Card -->
         <div class="setting-card">
-          <span class="setting-section-label">Sound</span>
+          <span class="setting-section-label">Experience</span>
 
           <div class="setting-row">
             <div class="setting-info">
@@ -2777,6 +3024,28 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
             </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+              </div>
+              <div class="setting-text">
+                <span class="setting-name">Opening Intro</span>
+                <span class="setting-desc">Animated icon on launch</span>
+              </div>
+            </div>
+            <div class="setting-row-controls">
+              <button class="replay-pill-btn" id="replayIntroBtn" aria-label="Replay opening intro animation">Replay</button>
+              <button class="m3-switch" id="introSwitch" role="switch" aria-checked="true" aria-label="Toggle opening intro animation">
+                <span class="thumb">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -2813,7 +3082,7 @@
                 <span class="setting-desc" id="ghReleaseStatus">Official APK builds &amp; changelog</span>
               </div>
             </div>
-            <span class="version-badge" id="ghVersionBadge">v1.8.1</span>
+            <span class="version-badge" id="ghVersionBadge">v1.8.3</span>
           </div>
 
           <div class="release-actions">
@@ -2942,6 +3211,7 @@
         theme: 'purple',
         mode: 'light',
         soundEnabled: true,
+        introEnabled: true,
         angleMode: 'DEG',
         fxFrom: 'USD',
         fxTo: 'BDT'
@@ -2953,6 +3223,7 @@
         if (typeof raw.theme === 'string' && VALID_THEMES.has(raw.theme)) clean.theme = raw.theme;
         if (typeof raw.mode === 'string' && VALID_MODES.has(raw.mode)) clean.mode = raw.mode;
         if (typeof raw.soundEnabled === 'boolean') clean.soundEnabled = raw.soundEnabled;
+        if (typeof raw.introEnabled === 'boolean') clean.introEnabled = raw.introEnabled;
         if (typeof raw.angleMode === 'string' && VALID_ANGLES.has(raw.angleMode)) clean.angleMode = raw.angleMode;
         if (typeof raw.fxFrom === 'string' && CURRENCY_MAP.has(raw.fxFrom)) clean.fxFrom = raw.fxFrom;
         if (typeof raw.fxTo === 'string' && CURRENCY_MAP.has(raw.fxTo)) clean.fxTo = raw.fxTo;
@@ -3062,7 +3333,10 @@
       const sheetScrim = document.getElementById('sheetScrim');
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
 
+      const introSplash = document.getElementById('introSplash');
       const soundSwitch = document.getElementById('soundSwitch');
+      const introSwitch = document.getElementById('introSwitch');
+      const replayIntroBtn = document.getElementById('replayIntroBtn');
       const ghRepoLink = document.getElementById('ghRepoLink');
       const ghReleaseStatus = document.getElementById('ghReleaseStatus');
       const ghVersionBadge = document.getElementById('ghVersionBadge');
@@ -4855,6 +5129,7 @@
         });
 
         soundSwitch.setAttribute('aria-checked', String(settings.soundEnabled));
+        introSwitch.setAttribute('aria-checked', String(settings.introEnabled));
         angleLabel.textContent = settings.angleMode;
         angleChip.setAttribute(
           'aria-label',
@@ -4898,9 +5173,88 @@
       });
 
       // =========================================
+      // OPENING INTRO ANIMATION CONTROLLER
+      // =========================================
+      let introLeaveTimer = null;
+      let introDoneTimer = null;
+
+      function syncStatusBarForCurrentTheme() {
+        const barColor = (STATUS_BAR_HEX[settings.theme] && STATUS_BAR_HEX[settings.theme][settings.mode]) || '#f3edf9';
+        if (metaThemeColor) metaThemeColor.setAttribute('content', barColor);
+        try {
+          const SystemBars = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars;
+          if (SystemBars && typeof SystemBars.setStyle === 'function') {
+            SystemBars.setStyle({ style: settings.mode === 'dark' ? 'DARK' : 'LIGHT' }).catch(() => {});
+          }
+        } catch {}
+      }
+
+      function finishIntro(immediate = false) {
+        clearTimeout(introLeaveTimer);
+        clearTimeout(introDoneTimer);
+        if (!introSplash) return;
+        syncStatusBarForCurrentTheme();
+        if (immediate) {
+          introSplash.classList.remove('is-playing', 'is-leaving');
+          introSplash.classList.add('is-done');
+          return;
+        }
+        introSplash.classList.add('is-leaving');
+        introDoneTimer = setTimeout(() => {
+          introSplash.classList.remove('is-playing', 'is-leaving');
+          introSplash.classList.add('is-done');
+        }, 350);
+      }
+
+      function playIntroAnimation(forceReplay = false) {
+        if (!introSplash) return;
+        const prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!forceReplay && (!settings.introEnabled || prefersReduced)) {
+          root.setAttribute('data-intro', 'off');
+          finishIntro(true);
+          return;
+        }
+
+        clearTimeout(introLeaveTimer);
+        clearTimeout(introDoneTimer);
+        root.removeAttribute('data-intro');
+        if (metaThemeColor) metaThemeColor.setAttribute('content', '#1e2224');
+        introSplash.classList.remove('is-done', 'is-leaving', 'is-playing');
+        // Force clean reflow so CSS keyframes restart from frame 0 on Replay
+        void introSplash.offsetWidth;
+        introSplash.classList.add('is-playing');
+
+        introLeaveTimer = setTimeout(() => {
+          finishIntro(false);
+        }, 960);
+      }
+
+      if (introSplash) {
+        introSplash.addEventListener('pointerdown', () => {
+          finishIntro(false);
+        });
+      }
+
+      introSwitch.addEventListener('click', () => {
+        settings.introEnabled = !settings.introEnabled;
+        if (!settings.introEnabled) root.setAttribute('data-intro', 'off');
+        else root.removeAttribute('data-intro');
+        syncSettingsUI();
+        saveState();
+        feedback('ui');
+      });
+
+      replayIntroBtn.addEventListener('click', () => {
+        feedback('ui');
+        toggleSettings(false);
+        setTimeout(() => playIntroAnimation(true), 120);
+      });
+
+      // =========================================
       // GITHUB APP RELEASE & UPDATE CHECKER
       // =========================================
-      const APP_VERSION = 'v1.8.1';
+      const APP_VERSION = 'v1.8.3';
       const GITHUB_REPO = 'ur-beluga/M3-';
       const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
       const GITHUB_API_LATEST = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
@@ -5312,6 +5666,7 @@
       renderDisplay();
       updateFxStatusUI();
       renderCurrency();
+      playIntroAnimation(false);
     })();
   </script>
 </body>

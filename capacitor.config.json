@@ -3,7 +3,7 @@
   "appName": "Expressive Calc",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#f3edf9",
+    "backgroundColor": "#1e2224",
     "allowMixedContent": false
   },
   "plugins": {

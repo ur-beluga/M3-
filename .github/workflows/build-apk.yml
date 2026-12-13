@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release version tag (e.g. v1.8.1). Leave empty to only build artifact.'
+        description: 'Release version tag (e.g. v1.8.3). Leave empty to only build artifact.'
         type: string
         required: false
-        default: 'v1.8.1'
+        default: 'v1.8.3'
 
 permissions:
   contents: write
@@ -128,14 +128,14 @@ jobs:
           cat << 'EOF' > android/app/src/main/res/values/launch_colors.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launch_bg">#f3edf9</color>
+              <color name="launch_bg">#1e2224</color>
           </resources>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/values-night/launch_colors.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launch_bg">#100c16</color>
+              <color name="launch_bg">#1e2224</color>
           </resources>
           EOF
 
@@ -323,6 +323,7 @@ jobs:
 
           NOTES="## Expressive Calculator ${TAG}
 
+          - **Animated Opening Intro & Custom App Icon:** Material 3 Expressive spring-choreographed intro animation matching the new calculator icon (with Settings toggle, Replay button, and tap-to-skip)
           - **Live Exchange Rate Converter:** Emoji-free two-way currency converter covering 22 currencies (USD, BDT, EUR, GBP, INR, SAR, AED, and more) with live rate fetching, offline caching, soft tonal active-card elevation, and direct custom number typing
           - **Swipe-Left History Delete:** Swipe any individual calculation card left in History to delete it with smooth row collapse and Gboard sound feedback, alongside instant full-history clear
           - **In-App GitHub Releases Section:** Check for updates and jump straight to the latest APK release directly from Settings
